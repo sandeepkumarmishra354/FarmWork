@@ -16,7 +16,16 @@ const workers = [
   { x: 334, s: 0.85, woman: true, saree: '#E07A2E', border: '#B4532A', blouse: '#2E5FA3', delay: -1.9 },
   { x: 370, s: 0.8, wrap: '#D9A440', kurta: '#9FB37A', delay: -0.4 },
 ];
-const drops = [-11, -5, 0, 5, 11];
+// Spray droplets: each starts at a nozzle on the boom and falls outward in a fan.
+const nozzles = [-12, -6, 0, 6, 12];
+const drops = nozzles.flatMap((nx, n) =>
+  [0, 1, 2].map((k) => ({
+    x: nx,
+    dx: (nx * 0.55 + (k - 1) * 2.2).toFixed(1),
+    r: k === 1 ? 1.1 : 0.85,
+    delay: (-((n * 0.23 + k * 0.31) % 0.9)).toFixed(2),
+  })),
+);
 const cards = [
   { title: 'Sale recorded', sub: 'Urea · 2 bags', icon: 'shop' },
   { title: 'Booking confirmed', sub: 'Rotavator · 2 acres', icon: 'tractor' },
@@ -54,9 +63,8 @@ const cards = [
   <!-- Spraying drone over the open part of the field -->
   <g class="ps-drone">
     <g class="ps-hover">
-      <path class="ps-mist" d="M-15 6 L15 6 L24 40 L-24 40Z" fill="#E8F1F4" />
-      {drops.map((dx, i) => (
-        <line class="ps-drop" x1={dx} y1="8" x2={dx * 1.3} y2="14" stroke="#F2F7F8" stroke-width="1.4" stroke-linecap="round" style={`animation-delay:${(i * 0.13).toFixed(2)}s`} />
+      {drops.map((d) => (
+        <circle class="ps-drop" cx={d.x} cy="7" r={d.r} fill="#DDEEF2" style={`--dx:${d.dx}px;animation-delay:${d.delay}s`} />
       ))}
       <path d="M-14 5 H14" stroke="#3A4540" stroke-width="1.4" />
       <path d="M-19 -3 L19 -3" stroke="#2C3A31" stroke-width="2.2" stroke-linecap="round" />
@@ -226,14 +234,17 @@ const cards = [
   @keyframes psHover { to { transform: translateY(-2.5px); } }
   .ps-rotor { transform-box: fill-box; transform-origin: 50% 50%; animation: psRotor 0.12s linear infinite alternate; }
   @keyframes psRotor { to { transform: scaleX(0.35); } }
-  .ps-mist { opacity: 0.35; animation: psMist 1.4s ease-in-out infinite alternate; }
-  @keyframes psMist { to { opacity: 0.55; } }
-  .ps-drop { animation: psDrop 0.7s linear infinite; }
-  @keyframes psDrop { from { transform: translateY(0); opacity: 0.95; } to { transform: translateY(24px); opacity: 0; } }
+  .ps-drop { opacity: 0; animation: psDrop 0.9s cubic-bezier(0.4, 0, 0.9, 0.6) infinite; }
+  @keyframes psDrop {
+    0% { transform: translate(0, 0); opacity: 0; }
+    12% { opacity: 0.95; }
+    100% { transform: translate(var(--dx), 30px); opacity: 0; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .prov-scene * { animation: none !important; }
     .ps-drone { transform: translate(110px, 252px); }
+    .ps-drop { opacity: 0; }
     .ps-run { transform: translate(150px, 372px); }
     .ps-card { opacity: 0; }
     .ps-card.c1 { opacity: 1; }
