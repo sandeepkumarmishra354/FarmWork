@@ -46,7 +46,7 @@ export default function Navbar() {
     <>
       <header className={`fw-nav${scrolled ? ' is-scrolled' : ''}`}>
         <div className="container fw-nav-inner">
-          <a href={getPath('/')} aria-label="FarmWork home" className="fw-brand">
+          <a href={getPath('/')} aria-label="Farmwork home" className="fw-brand">
             <Logo size={40} wordmarkSize="1.6rem" />
           </a>
 

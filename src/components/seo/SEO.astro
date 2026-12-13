@@ -1,6 +1,6 @@
 ---
 /**
- * SEO.astro — Comprehensive SEO meta component for FarmWork
+ * SEO.astro — Comprehensive SEO meta component for Farmwork
  * Injects: title, description, keywords, OG, Twitter, JSON-LD (Organization, WebSite, WebPage, BreadcrumbList)
  */
 
@@ -25,14 +25,14 @@ const {
 } = Astro.props;
 
 const SITE_URL = 'https://farmworkindia.com';
-const SITE_NAME = 'FarmWork';
+const SITE_NAME = 'Farmwork';
 const FULL_TITLE = `${title} | ${SITE_NAME}`;
 const CANONICAL_URL = `${SITE_URL}${canonicalPath}`;
 
 /** ── Global keyword base — appears on every page ── */
 const BASE_KEYWORDS = [
   // Brand
-  'FarmWork', 'FarmWork India', 'farmworkindia.com', 'SRAM', 'Smart Rural Agri-ecosystem Management',
+  'Farmwork', 'Farmwork India', 'farmworkindia.com', 'SRAM', 'Smart Rural Agri-ecosystem Management',
   // Core platform
   'agricultural operating system', 'farm work platform', 'farm management platform India',
   'connected agricultural ecosystem', 'digital farming India', 'agri platform India',
@@ -72,11 +72,11 @@ const breadcrumbLabels: Record<string, string> = {
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'FarmWork',
-  alternateName: 'FarmWork India',
+  name: 'Farmwork',
+  alternateName: 'Farmwork India',
   url: SITE_URL,
   logo: `${SITE_URL}/icon-512.png`,
-  description: "FarmWork is India's agricultural operating system — connecting 140M+ farm workers, farmers, machinery providers, and input partners through one digital platform.",
+  description: "Farmwork is India's agricultural operating system — connecting 140M+ farm workers, farmers, machinery providers, and input partners through one digital platform.",
   foundingDate: '2024',
   areaServed: {
     '@type': 'Country',
@@ -102,13 +102,13 @@ const webSiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: SITE_NAME,
-  alternateName: 'FarmWork India',
+  alternateName: 'Farmwork India',
   url: SITE_URL,
   description: "India's agricultural operating system connecting farmers, workers, machinery, and inputs.",
   inLanguage: 'en-IN',
   publisher: {
     '@type': 'Organization',
-    name: 'FarmWork',
+    name: 'Farmwork',
     url: SITE_URL,
   },
 };
@@ -156,7 +156,7 @@ const buildBreadcrumbs = () => {
 const mobileAppSchema = canonicalPath === '/product' ? {
   '@context': 'https://schema.org',
   '@type': 'MobileApplication',
-  name: 'FarmWork',
+  name: 'Farmwork',
   operatingSystem: 'Android',
   installUrl: 'https://play.google.com/store/apps/details?id=com.app.farmwork',
   applicationCategory: 'BusinessApplication',
@@ -169,7 +169,7 @@ const mobileAppSchema = canonicalPath === '/product' ? {
   },
   author: {
     '@type': 'Organization',
-    name: 'FarmWork',
+    name: 'Farmwork',
     url: SITE_URL,
   },
 } : null;
@@ -179,7 +179,7 @@ const mobileAppSchema = canonicalPath === '/product' ? {
 <title>{FULL_TITLE}</title>
 <meta name="description" content={description} />
 <meta name="keywords" content={ALL_KEYWORDS} />
-<meta name="author" content="FarmWork" />
+<meta name="author" content="Farmwork" />
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 <link rel="canonical" href={CANONICAL_URL} />
 
@@ -197,8 +197,8 @@ const mobileAppSchema = canonicalPath === '/product' ? {
 <!-- ── Mobile app meta ── -->
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="FarmWork" />
-<meta name="application-name" content="FarmWork" />
+<meta name="apple-mobile-web-app-title" content="Farmwork" />
+<meta name="application-name" content="Farmwork" />
 <meta name="theme-color" content="#0A1D17" />
 
 <!-- ── Open Graph ────────────────────────────────── -->

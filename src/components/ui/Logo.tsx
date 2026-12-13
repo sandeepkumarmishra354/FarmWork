@@ -1,5 +1,5 @@
 /**
- * FarmWork brand logo — the leaf "F" mark, optionally paired with the wordmark.
+ * Farmwork brand logo — the leaf "F" mark, optionally paired with the wordmark.
  * Plain React with no hooks, so it renders statically from .astro files too.
  */
 
@@ -13,7 +13,7 @@ export const LOGO_MARK_PATH =
 interface LogoProps {
   /** Height of the badge in px. */
   size?: number;
-  /** Show the "FarmWork." wordmark next to the badge. */
+  /** Show the "Farmwork." wordmark next to the badge. */
   showWordmark?: boolean;
   /** Font size of the wordmark (any CSS length). Defaults to size * 0.62px. */
   wordmarkSize?: string;
@@ -26,7 +26,7 @@ interface LogoProps {
   className?: string;
 }
 
-export function LogoMark({ size = 40, title = 'FarmWork', inverted = false }: { size?: number; title?: string; inverted?: boolean }) {
+export function LogoMark({ size = 40, title = 'Farmwork', inverted = false }: { size?: number; title?: string; inverted?: boolean }) {
   return (
     <svg
       width={size}
@@ -68,7 +68,7 @@ export default function Logo({
             color: textColor,
           }}
         >
-          <span style={{ color: accentColor }}>Farm</span>Work.
+          <span style={{ color: accentColor }}>Farm</span>work.
         </span>
       )}
     </span>

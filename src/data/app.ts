@@ -1,5 +1,5 @@
 /**
- * FarmWork mobile app — single place to update launch details.
+ * Farmwork mobile app — single place to update launch details.
  *
  * - PLAY_STORE_URL: paste the Google Play listing URL. The download button and
  *   QR code appear automatically once it is set.

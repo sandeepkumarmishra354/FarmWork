@@ -9,7 +9,7 @@ import { getPath } from '../../utils/paths';
     <div class="sg-track">
       {SCREENSHOTS.map((s, i) => (
         <figure class="sg-item" style={`--i:${i}`}>
-          <img src={getPath(s.src)} alt={`FarmWork app screenshot: ${s.caption}`} loading="lazy" width="720" height="1280" />
+          <img src={getPath(s.src)} alt={`Farmwork app screenshot: ${s.caption}`} loading="lazy" width="720" height="1280" />
           <figcaption><span class="n">0{i + 1}</span>{s.caption}</figcaption>
         </figure>
       ))}
