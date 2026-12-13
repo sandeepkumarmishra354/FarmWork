@@ -1,0 +1,64 @@
+---
+/** AppBand — dark band promoting the Android app, with screenshots and the Play button + QR. */
+import PlayStoreCTA from './PlayStoreCTA.astro';
+import { APP_STATUS } from '../../data/app';
+import { getPath } from '../../utils/paths';
+
+export interface Props { title?: string; text?: string }
+const {
+  title = 'Your farm, in your pocket.',
+  text = 'Book labour, machinery and inputs, track every expense, and stay connected with your community and FPC — in your language.',
+} = Astro.props;
+---
+
+<section class="app-band on-dark">
+  <div class="container ab-grid">
+    <div class="ab-copy">
+      <p class="eyebrow" data-reveal><span class="live-dot"></span>{APP_STATUS.label}</p>
+      <h2 class="h-xl" data-reveal style="--d:80ms">{title}</h2>
+      <p class="ab-hi hi" data-reveal style="--d:120ms">अभी डाउनलोड करें — मराठी, हिंदी, English और भी भाषाओं में</p>
+      <p class="ab-text" data-reveal style="--d:160ms">{text}</p>
+      <div data-reveal style="--d:220ms"><PlayStoreCTA tone="dark" /></div>
+      <a href={getPath('/product')} class="ab-more" data-reveal style="--d:260ms">See the app tour →</a>
+    </div>
+    <div class="ab-shots" aria-hidden="true">
+      <img class="s1" src={getPath('/media/app/book-services.jpg')} alt="" loading="lazy" />
+      <img class="s2" src={getPath('/media/app/community.jpg')} alt="" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .app-band { background: var(--forest); color: rgba(247, 244, 237, 0.75); padding: clamp(4rem, 8vw, 6.5rem) 0; overflow: hidden; position: relative; }
+  .app-band::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(217, 164, 64, 0.045) 46px 48px);
+  }
+  .ab-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; position: relative; }
+  .ab-copy h2 { color: var(--cream); margin-bottom: 1rem; }
+  .ab-hi { color: var(--wheat); font-size: 1.1rem; margin-bottom: 1rem; }
+  .ab-text { font-size: 1.08rem; max-width: 32em; margin-bottom: 2rem; line-height: 1.6; }
+  .ab-more { display: inline-block; margin-top: 1.5rem; color: var(--cream); border-bottom: 1px solid rgba(247, 244, 237, 0.35); }
+  .ab-more:hover { color: var(--wheat); border-color: var(--wheat); }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #7BD389; box-shadow: 0 0 0 0 rgba(123, 211, 137, 0.6); animation: live 2s ease-out infinite; }
+  .app-band :global(.eyebrow)::before { display: none; }
+  @keyframes live { 70% { box-shadow: 0 0 0 8px rgba(123, 211, 137, 0); } 100% { box-shadow: 0 0 0 0 rgba(123, 211, 137, 0); } }
+
+  .ab-shots { position: relative; height: clamp(380px, 42vw, 540px); }
+  .ab-shots img {
+    position: absolute;
+    width: 52%;
+    border-radius: 18px;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
+  }
+  .s1 { left: 4%; top: 0; transform: rotate(-4deg); animation: floatA 7s ease-in-out infinite alternate; }
+  .s2 { right: 4%; bottom: 0; transform: rotate(3deg); animation: floatB 8s ease-in-out infinite alternate; }
+  @keyframes floatA { to { transform: rotate(-4deg) translateY(-12px); } }
+  @keyframes floatB { to { transform: rotate(3deg) translateY(10px); } }
+
+  @media (max-width: 860px) {
+    .ab-grid { grid-template-columns: 1fr; }
+    .ab-shots { height: 110vw; max-height: 520px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .s1, .s2, .live-dot { animation: none !important; } }
+</style>

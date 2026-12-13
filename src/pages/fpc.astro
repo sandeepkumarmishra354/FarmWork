@@ -1,0 +1,269 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getPath } from '../utils/paths';
+import DashboardMock from '../components/ui/DashboardMock.astro';
+
+const capabilities = [
+  {
+    n: 'i',
+    title: 'Farmer Management',
+    text: 'Centralised farmer database and profiles.',
+    icon: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 13.7c2.9-.4 5.5 1.5 5.5 4.8"/>',
+  },
+  {
+    n: 'ii',
+    title: 'Crop Management',
+    text: 'Crop-wise data, acreage and cultivation information.',
+    icon: '<path d="M12 21V10"/><path d="M12 14c-4 0-7-2.5-7-7 4 0 7 2.5 7 7Z"/><path d="M12 11c0-4 3-6.5 7-6.5 0 4.5-3 6.5-7 6.5Z"/><path d="M4 21h16"/>',
+  },
+  {
+    n: 'iii',
+    title: 'Field Operations',
+    text: 'Plan, schedule and assign field activities to staff.',
+    icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m8.5 14.5 2.2 2.2 4.8-4.7"/>',
+  },
+  {
+    n: 'iv',
+    title: 'Procurement Management',
+    text: 'Receive farmer crop-sale requests and plan procurement.',
+    icon: '<path d="M3 7h13v9H3z"/><path d="M16 10h3.5L21 13v3h-5"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+  },
+  {
+    n: 'v',
+    title: 'Surveys & Announcements',
+    text: 'Collect field information and communicate with farmers.',
+    icon: '<path d="M4 10v4h3l6 4V6L7 10H4Z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+  },
+  {
+    n: 'vi',
+    title: 'Monitoring & Reporting',
+    text: 'Track farmer engagement and field activity progress.',
+    icon: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="m7 15 4-4 3 3 5-6"/>',
+  },
+];
+
+const values = [
+  ['Digitise farmer networks', 'Replace registers and scattered phone lists with one shared, searchable record of every member, plot and crop.'],
+  ['Coordinate field teams', 'Plan visits, assign activities to staff and see what has been done — without chasing updates by phone.'],
+  ['Strengthen service delivery', 'Reach every farmer with announcements, surveys and crop rates, and plan procurement from real sale requests.'],
+];
+---
+
+<Layout
+  title="FPC Management Dashboard | Manage Your Entire FPC on FarmWork"
+  description="One platform to manage your entire FPC: farmer management, crop management, field operations, procurement, surveys & announcements, and monitoring & reporting — all from one dashboard."
+  canonicalPath="/fpc"
+  pageType="WebPage"
+  keywords={['FPC management software', 'FPO software India', 'farmer producer company dashboard', 'FPC procurement management', 'farmer database software', 'FPO digital platform', 'किसान उत्पादक कंपनी']}
+>
+  <section class="fpc-hero">
+    <div class="container">
+      <div class="fpc-head">
+        <div>
+          <p class="eyebrow fade-up">FarmWork for FPCs &amp; Farmer Institutions</p>
+          <h1 class="display fade-up delay-1">One Platform to Manage Your <em class="italic-accent">Entire FPC.</em></h1>
+        </div>
+        <div class="fade-up delay-2">
+          <p class="lede">Manage farmers, monitor crops, coordinate field teams and receive procurement requests — all from one dashboard.</p>
+          <div class="fpc-actions">
+            <a href={getPath('/contact?role=fpc')} class="btn">
+              Request a demo
+              <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+            </a>
+            <a href="#capabilities" class="btn btn-ghost">Six capabilities</a>
+          </div>
+        </div>
+      </div>
+      <div class="fpc-dash fade-up delay-3">
+        <DashboardMock />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities">
+    <div class="container">
+      <div class="section-head">
+        <div data-reveal>
+          <p class="eyebrow">Six core capabilities</p>
+          <h2 class="h-xl">Everything an FPC runs on, <em class="italic-accent">in one place.</em></h2>
+        </div>
+        <p class="lede" data-reveal style="--d:120ms">Digitise farmer networks, coordinate field teams and strengthen agricultural service delivery.</p>
+      </div>
+
+      <div class="caps">
+        {capabilities.map((c, i) => (
+          <article class="cap" data-reveal style={`--d:${(i % 3) * 90}ms`}>
+            <div class="cap-top">
+              <span class="cap-n">{c.n}</span>
+              <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} />
+            </div>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-forest on-dark loop">
+    <div class="container">
+      <div class="section-head">
+        <div data-reveal>
+          <p class="eyebrow">Connected to every member</p>
+          <h2 class="h-xl">Your dashboard talks to <em>every farmer's phone.</em></h2>
+        </div>
+        <p class="lede loop-lede" data-reveal style="--d:120ms">Member farmers use the FarmWork app. What you publish reaches them on their phones, and what they send lands in your dashboard.</p>
+      </div>
+
+      <div class="loop-grid" data-observe>
+        <div class="loop-card">
+          <p class="loop-k">FPC dashboard</p>
+          <h3>You send</h3>
+          <ul>
+            <li>Announcements</li>
+            <li>Procurement updates</li>
+            <li>Latest crop rates</li>
+            <li>Surveys</li>
+          </ul>
+        </div>
+
+        <div class="loop-pipes" aria-hidden="true">
+          <div class="pipe out"><span></span><span></span><span></span><em>to farmers →</em></div>
+          <div class="pipe in"><span></span><span></span><span></span><em>← to your FPC</em></div>
+        </div>
+
+        <div class="loop-card phone">
+          <img src={getPath('/media/app/community.jpg')} alt="FarmWork app community and organisation feed" loading="lazy" />
+          <div>
+            <p class="loop-k">Farmer app</p>
+            <h3>Farmers send</h3>
+            <ul>
+              <li>Crop-sale requests</li>
+              <li>Crop details</li>
+              <li>Expected harvest information</li>
+              <li>Survey responses</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div data-reveal>
+          <p class="eyebrow">Why FarmWork</p>
+          <h2 class="h-xl">Built for how FPCs <em class="italic-accent">actually work.</em></h2>
+        </div>
+      </div>
+      <div class="ledger">
+        {values.map(([t, d], i) => (
+          <div class="ledger-row" data-reveal style={`--d:${i * 80}ms`}>
+            <span class="ledger-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="fpc-cta" data-reveal>
+        <div>
+          <h3>See the dashboard with your own FPC's data.</h3>
+          <p>Book a walkthrough with the FarmWork team.</p>
+        </div>
+        <a href={getPath('/contact?role=fpc')} class="btn btn-wheat">
+          Request a demo
+          <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .fpc-hero { padding: clamp(8rem, 13vw, 10rem) 0 clamp(3rem, 6vw, 5rem); position: relative; }
+  .fpc-hero::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
+    background: var(--paper-2); z-index: -1;
+  }
+  .fpc-head { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 2rem 4rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .fpc-head .display { font-size: clamp(2.6rem, 6vw, 5.25rem); }
+  .fpc-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.75rem; }
+  .fpc-dash { max-width: 1080px; margin: 0 auto; }
+
+  .caps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
+  .cap { padding: 2rem 2rem 2.25rem 0; border-bottom: 1px solid var(--rule); position: relative; }
+  .cap:not(:nth-child(3n + 1)) { padding-left: 2rem; border-left: 1px solid var(--rule); }
+  .cap::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: var(--leaf); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-out);
+  }
+  .cap:hover::after { transform: scaleX(1); }
+  .cap-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .cap-n { font-family: var(--font-heading); font-style: italic; font-size: 1.15rem; color: var(--soil); }
+  .cap-icon { width: 34px; height: 34px; fill: none; stroke: var(--leaf); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s var(--ease-out); }
+  .cap:hover .cap-icon { transform: translateY(-3px) rotate(-4deg); }
+  .cap h3 { font-size: 1.5rem; font-weight: 560; margin-bottom: 0.5rem; }
+  .cap p { color: var(--ink-2); line-height: 1.55; }
+
+  .loop em { color: var(--wheat); font-weight: 400; }
+  .loop-lede { color: rgba(247, 244, 237, 0.7); }
+  .loop-grid { display: grid; grid-template-columns: 1fr 0.9fr 1.3fr; gap: 1.5rem; align-items: center; }
+  .loop-card {
+    background: rgba(247, 244, 237, 0.05);
+    border: 1px solid rgba(247, 244, 237, 0.14);
+    border-radius: 16px;
+    padding: 1.75rem;
+  }
+  .loop-card.phone { display: grid; grid-template-columns: 0.8fr 1fr; gap: 1.5rem; align-items: center; }
+  .loop-card.phone img { border-radius: 12px; }
+  .loop-k { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--wheat); margin-bottom: 0.4rem; }
+  .loop-card h3 { font-size: 1.6rem; font-weight: 500; margin-bottom: 1rem; }
+  .loop-card li { padding: 0.55rem 0; border-top: 1px solid rgba(247, 244, 237, 0.12); color: rgba(247, 244, 237, 0.82); }
+
+  .loop-pipes { display: flex; flex-direction: column; gap: 2.5rem; }
+  .pipe { position: relative; height: 2px; background: rgba(247, 244, 237, 0.2); }
+  .pipe em { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-size: 0.8rem; font-style: italic; color: rgba(247, 244, 237, 0.55); font-family: var(--font-heading); }
+  .pipe span {
+    position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--wheat); opacity: 0;
+  }
+  .pipe.in span { background: #7BD389; }
+  .loop-grid.is-in .pipe.out span { animation: flowR 3s linear infinite; }
+  .loop-grid.is-in .pipe.in span { animation: flowL 3s linear infinite; }
+  .pipe span:nth-child(2) { animation-delay: 1s !important; }
+  .pipe span:nth-child(3) { animation-delay: 2s !important; }
+  @keyframes flowR { 0% { left: 0; opacity: 0; } 10%, 90% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+  @keyframes flowL { 0% { left: calc(100% - 10px); opacity: 0; } 10%, 90% { opacity: 1; } 100% { left: 0; opacity: 0; } }
+
+  .fpc-cta {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    background: var(--forest);
+    color: rgba(247, 244, 237, 0.75);
+    border-radius: 18px;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap;
+  }
+  .fpc-cta h3 { color: var(--cream); font-size: clamp(1.5rem, 2.6vw, 2.25rem); font-weight: 500; margin-bottom: 0.5rem; }
+
+  @media (max-width: 1024px) {
+    .caps { grid-template-columns: 1fr 1fr; }
+    .cap:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
+    .cap:nth-child(even) { padding-left: 2rem; border-left: 1px solid var(--rule); }
+    .loop-grid { grid-template-columns: 1fr; }
+    .loop-pipes { flex-direction: row; gap: 1.5rem; padding: 1.5rem 0 2rem; }
+    .pipe { flex: 1; }
+  }
+  @media (max-width: 860px) {
+    .fpc-head { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .caps { grid-template-columns: 1fr; }
+    .cap:nth-child(even) { padding-left: 0; border-left: 0; }
+    .cap { padding: 1.5rem 0; }
+    .loop-card.phone { grid-template-columns: 1fr; }
+    .loop-card.phone img { max-width: 220px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pipe span { animation: none !important; opacity: 1; } .pipe span:nth-child(1) { left: 20%; } .pipe span:nth-child(2) { left: 50%; } .pipe span:nth-child(3) { left: 80%; } }
+</style>

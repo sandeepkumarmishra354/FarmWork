@@ -4,11 +4,14 @@ import { getPath } from '../../utils/paths';
 import Logo from '../ui/Logo';
 
 const navItems = [
-  { href: '/',                label: 'Home',            hi: 'होम'          },
-  { href: '/about',           label: 'Vision',          hi: 'दृष्टि'        },
-  { href: '/product',         label: 'Product',         hi: 'ऐप'           },
-  { href: '/partner-with-us', label: 'Partner With Us', hi: 'साझेदारी'      },
-  { href: '/contact',         label: 'Contact',         hi: 'संपर्क'        },
+  { href: '/',                  label: 'Home',              short: 'Home',              hi: 'होम',          desktop: false },
+  { href: '/farmers',           label: 'For Farmers',       short: 'Farmers',           hi: 'किसान',        desktop: true  },
+  { href: '/service-providers', label: 'Service Providers', short: 'Service Providers', hi: 'सेवा प्रदाता',   desktop: true  },
+  { href: '/fpc',               label: 'FPC Dashboard',     short: 'FPCs',              hi: 'FPC',          desktop: true  },
+  { href: '/product',           label: 'The App',           short: 'App',               hi: 'ऐप',           desktop: true  },
+  { href: '/about',             label: 'Vision',            short: 'Vision',            hi: 'दृष्टि',         desktop: false },
+  { href: '/partner-with-us',   label: 'Partner With Us',   short: 'Partner',           hi: 'साझेदारी',      desktop: false },
+  { href: '/contact',           label: 'Contact',           short: 'Contact',           hi: 'संपर्क',         desktop: false },
 ];
 
 export default function Navbar() {
@@ -48,9 +51,9 @@ export default function Navbar() {
           </a>
 
           <nav className="fw-links" aria-label="Main">
-            {navItems.slice(1, 4).map((item) => (
+            {navItems.filter((item) => item.desktop).map((item) => (
               <a key={item.href} href={getPath(item.href)} className={`fw-link${isActive(item.href) ? ' is-active' : ''}`}>
-                {item.label}
+                {item.short}
               </a>
             ))}
             <a href={getPath('/contact')} className="btn fw-cta">
@@ -85,7 +88,7 @@ export default function Navbar() {
                 className={`fw-drawer-link${active ? ' is-active' : ''}`}
                 style={{ transitionDelay: drawerOpen ? `${80 + i * 45}ms` : '0ms' }}
               >
-                <span className="num">0{i + 1}</span>
+                <span className="num">{String(i + 1).padStart(2, '0')}</span>
                 <span className="lbl">{label}</span>
                 <span className="hi">{hi}</span>
               </a>
@@ -119,7 +122,7 @@ export default function Navbar() {
         }
         .fw-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
         .fw-brand { display: flex; align-items: center; }
-        .fw-links { display: flex; align-items: center; gap: 2.25rem; }
+        .fw-links { display: flex; align-items: center; gap: 2rem; }
         .fw-link {
           position: relative;
           font-weight: 500;
@@ -185,7 +188,7 @@ export default function Navbar() {
           display: grid;
           grid-template-columns: 2.2rem 1fr auto;
           align-items: baseline;
-          padding: 1.1rem 0.25rem;
+          padding: 0.85rem 0.25rem;
           border-bottom: 1px solid var(--rule);
           opacity: 0;
           transform: translateX(16px);
@@ -193,13 +196,13 @@ export default function Navbar() {
         }
         .fw-drawer.open .fw-drawer-link { opacity: 1; transform: none; }
         .fw-drawer-link .num { font-family: var(--font-heading); font-style: italic; font-size: 0.85rem; color: var(--soil); }
-        .fw-drawer-link .lbl { font-family: var(--font-heading); font-size: 1.55rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+        .fw-drawer-link .lbl { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
         .fw-drawer-link .hi { font-family: var(--font-hindi); font-size: 0.95rem; color: var(--ink-3); }
         .fw-drawer-link.is-active .lbl { color: var(--leaf); font-style: italic; }
         .fw-drawer-foot { padding-top: 1.5rem; }
         .fw-drawer-foot p { text-align: center; font-size: 0.8rem; color: var(--ink-3); margin-top: 1rem; }
 
-        @media (max-width: 860px) {
+        @media (max-width: 980px) {
           .fw-links { display: none; }
           .fw-toggle { display: block; }
           .fw-nav { padding: 0.85rem 0; }

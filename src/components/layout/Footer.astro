@@ -2,13 +2,13 @@
 import { getPath } from "../../utils/paths";
 import Logo from "../ui/Logo";
 import FieldScene from "../ui/FieldScene.astro";
+import PlayStoreCTA from "../ui/PlayStoreCTA.astro";
 
 const platform = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "Vision" },
-  { href: "/product", label: "Product" },
-  { href: "/partner-with-us", label: "Partner With Us" },
-  { href: "/contact", label: "Contact" },
+  { href: "/farmers", label: "For Farmers" },
+  { href: "/service-providers", label: "For Service Providers" },
+  { href: "/fpc", label: "FPC Dashboard" },
+  { href: "/product", label: "The App" },
 ];
 ---
 
@@ -35,6 +35,7 @@ const platform = [
           </a>
           <p>The Operating System for India's Agriculture.</p>
           <a href="mailto:hello@farmworkindia.com" class="ff-mail">hello@farmworkindia.com</a>
+          <div class="ff-play"><PlayStoreCTA tone="dark" showQr={false} /></div>
         </div>
 
         <div class="ff-col">
@@ -44,9 +45,10 @@ const platform = [
 
         <div class="ff-col">
           <h4>Company</h4>
-          <a href={getPath("/about")}>About Us</a>
-          <a href={getPath("/contact")}>Contact Us</a>
+          <a href={getPath("/about")}>Vision</a>
+          <a href={getPath("/partner-with-us")}>Partner With Us</a>
           <a href={getPath("/partner-with-us")}>Careers</a>
+          <a href={getPath("/contact")}>Contact Us</a>
         </div>
 
         <div class="ff-col">
@@ -58,7 +60,7 @@ const platform = [
 
       <div class="ff-bottom">
         <span>&copy; {new Date().getFullYear()} FarmWork. All rights reserved.</span>
-        <span class="hi">किसान · मज़दूर · मशीन · दुकान</span>
+        <span class="hi">किसान · सेवा प्रदाता · FPC</span>
       </div>
     </div>
   </div>
@@ -107,6 +109,7 @@ const platform = [
   .ff-mail { color: var(--cream); border-bottom: 1px solid rgba(247, 244, 237, 0.3); transition: border-color 0.2s, color 0.2s; }
   .ff-mail:hover { color: var(--wheat); border-color: var(--wheat); }
 
+  .ff-play { margin-top: 1.5rem; }
   .ff-col { display: flex; flex-direction: column; gap: 0.7rem; }
   .ff-col h4 {
     font-family: var(--font-body);

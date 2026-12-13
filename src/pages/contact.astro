@@ -43,6 +43,9 @@ import { getPath } from "../utils/paths";
         <p class="ct-label">I am a…</p>
         <!-- Role Chips -->
         <div class="ct-chips">
+          <label class="ct-chip"><input type="radio" name="role" value="fpc" /><span>FPC / Farmer Institution</span></label>
+          <label class="ct-chip"><input type="radio" name="role" value="farmer" /><span>Farmer</span></label>
+          <label class="ct-chip"><input type="radio" name="role" value="provider" /><span>Service Provider</span></label>
           <label class="ct-chip"><input type="radio" name="role" value="partner" /><span>Partner</span></label>
           <label class="ct-chip"><input type="radio" name="role" value="investor" /><span>Investor</span></label>
           <label class="ct-chip"><input type="radio" name="role" value="startup" /><span>Startup</span></label>
@@ -94,6 +97,14 @@ import { getPath } from "../utils/paths";
       </div>
     </div>
   </section>
+  <script>
+    // Preselect a role from ?role=fpc etc.
+    const role = new URLSearchParams(location.search).get('role');
+    if (role) {
+      const el = document.querySelector<HTMLInputElement>(`.ct-chip input[value="${CSS.escape(role)}"]`);
+      if (el) el.checked = true;
+    }
+  </script>
 </Layout>
 
 <style>

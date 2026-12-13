@@ -1,0 +1,100 @@
+---
+/**
+ * PlayStoreCTA — Google Play button plus a scannable QR code.
+ * Both are driven by PLAY_STORE_URL in src/data/app.ts; until it is set the
+ * button shows "Link coming soon" and the QR is hidden.
+ */
+import QRCode from 'qrcode';
+import { PLAY_STORE_URL, APP_STATUS } from '../../data/app';
+
+export interface Props {
+  tone?: 'light' | 'dark';
+  showQr?: boolean;
+  class?: string;
+}
+const { tone = 'light', showQr = true, class: className = '' } = Astro.props;
+
+const qrSvg = PLAY_STORE_URL
+  ? await QRCode.toString(PLAY_STORE_URL, {
+      type: 'svg',
+      margin: 0,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#0A1D17', light: '#00000000' },
+    })
+  : '';
+const Tag = PLAY_STORE_URL ? 'a' : 'span';
+---
+
+<div class={`psc psc-${tone} ${className}`}>
+  <div class="psc-buttons">
+    <Tag
+      class={`psc-play${PLAY_STORE_URL ? '' : ' is-pending'}`}
+      {...(PLAY_STORE_URL
+        ? { href: PLAY_STORE_URL, target: '_blank', rel: 'noopener', 'aria-label': 'Get FarmWork on Google Play' }
+        : { 'aria-label': 'Google Play link coming soon' })}
+    >
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#34A853" d="M3.6 1.8 13.8 12 3.6 22.2c-.4-.2-.6-.6-.6-1V2.8c0-.4.2-.8.6-1Z" />
+        <path fill="#FBBC04" d="m17.1 8.7-3.3 3.3 3.3 3.3 3.8-2.2c.8-.4.8-1.6 0-2.1l-3.8-2.3Z" />
+        <path fill="#4285F4" d="M13.8 12 3.6 22.2c.3.2.8.2 1.2 0l12.3-6.9-3.3-3.3Z" />
+        <path fill="#EA4335" d="M13.8 12 17.1 8.7 4.8 1.8c-.4-.2-.9-.2-1.2 0L13.8 12Z" />
+      </svg>
+      <span class="psc-text">
+        <span class="psc-small">{PLAY_STORE_URL ? 'Get it on' : 'Link coming soon'}</span>
+        <span class="psc-big">Google Play</span>
+      </span>
+    </Tag>
+    {APP_STATUS.iosNote && <span class="psc-ios">{APP_STATUS.iosNote}</span>}
+  </div>
+
+  {showQr && qrSvg && (
+    <div class="psc-qr">
+      <div class="psc-qr-code" set:html={qrSvg} />
+      <p>Scan with your phone camera to download</p>
+    </div>
+  )}
+</div>
+
+<style>
+  .psc { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+  .psc-buttons { display: flex; flex-direction: column; gap: 0.6rem; }
+  .psc-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1.35rem 0.7rem 1.05rem;
+    background: var(--forest);
+    color: var(--cream);
+    border: 1.5px solid var(--forest);
+    border-radius: 12px;
+    width: fit-content;
+    transition: transform 0.25s var(--ease-out), background 0.25s ease;
+  }
+  a.psc-play:hover { transform: translateY(-2px); background: var(--leaf); border-color: var(--leaf); }
+  .psc-play.is-pending { opacity: 0.85; cursor: default; }
+  .psc-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .psc-small { font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+  .psc-big { font-family: var(--font-heading); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; }
+  .psc-ios { font-size: 0.85rem; color: var(--ink-3); }
+
+  .psc-qr {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 1rem 0.7rem 0.7rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+  }
+  .psc-qr-code { width: 92px; height: 92px; padding: 6px; background: #fff; border-radius: 8px; }
+  .psc-qr-code :global(svg) { width: 100%; height: 100%; }
+  .psc-qr p { font-size: 0.82rem; color: var(--ink-2); max-width: 9.5em; line-height: 1.35; }
+
+  .psc-dark .psc-play { background: var(--wheat); border-color: var(--wheat); color: var(--forest); }
+  .psc-dark a.psc-play:hover { background: var(--wheat-2); border-color: var(--wheat-2); }
+  .psc-dark .psc-ios { color: rgba(247, 244, 237, 0.55); }
+
+  @media (max-width: 600px) {
+    .psc-qr { display: none; }
+  }
+</style>

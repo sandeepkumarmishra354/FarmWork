@@ -1,0 +1,120 @@
+---
+/**
+ * DashboardMock — an illustrative, CSS-built preview of the FPC dashboard.
+ * Not a screenshot: data shown is sample data and labelled as such.
+ */
+import { LogoMark } from './Logo';
+
+const modules = [
+  'Farmer Management',
+  'Crop Management',
+  'Field Operations',
+  'Procurement',
+  'Surveys & Announcements',
+  'Monitoring & Reporting',
+];
+const farmers = [
+  ['Sunita Patil', 'Soybean', '2.5 ac', 'Active'],
+  ['Ramesh Jadhav', 'Onion', '1.8 ac', 'Visit due'],
+  ['Kavita Shinde', 'Tur', '3.0 ac', 'Active'],
+  ['Mahesh Pawar', 'Cotton', '4.2 ac', 'Sale request'],
+];
+---
+
+<div class="dm" aria-label="Illustrative preview of the FarmWork FPC dashboard with sample data" role="img">
+  <div class="dm-bar">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dm-url">FarmWork · FPC Dashboard</span>
+  </div>
+  <div class="dm-body">
+    <aside class="dm-side">
+      <div class="dm-brand"><LogoMark size={22} /><span>FPC Console</span></div>
+      {modules.map((m, i) => (
+        <span class={`dm-nav${i === 0 ? ' on' : ''}`} style={`--i:${i}`}>{m}</span>
+      ))}
+    </aside>
+    <div class="dm-main">
+      <div class="dm-head">
+        <div>
+          <p class="dm-k">Farmer Management</p>
+          <p class="dm-h">Members</p>
+        </div>
+        <span class="dm-btn">+ Add farmer</span>
+      </div>
+      <div class="dm-tiles">
+        <div class="dm-tile"><p class="dm-k">Farmers</p><p class="dm-v">1,240</p><span class="dm-spark s1"></span></div>
+        <div class="dm-tile"><p class="dm-k">Acreage</p><p class="dm-v">3,860 ac</p><span class="dm-spark s2"></span></div>
+        <div class="dm-tile hl"><p class="dm-k">Sale requests</p><p class="dm-v">18 new</p><span class="dm-spark s3"></span></div>
+      </div>
+      <div class="dm-table">
+        <div class="dm-row dm-th"><span>Farmer</span><span>Crop</span><span>Area</span><span>Status</span></div>
+        {farmers.map(([n, c, a, s], i) => (
+          <div class="dm-row" style={`--r:${i}`}>
+            <span class="who"><i>{n.split(' ').map((w) => w[0]).join('')}</i>{n}</span>
+            <span>{c}</span>
+            <span>{a}</span>
+            <span class={`pill p-${s.replace(/\s/g, '').toLowerCase()}`}>{s}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <span class="dm-tag">Illustrative · sample data</span>
+</div>
+
+<style>
+  .dm {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -40px rgba(10, 29, 23, 0.5);
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .dm-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--paper-2); border-bottom: 1px solid var(--rule); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--paper-3); }
+  .dm-url { margin-left: 12px; font-size: 11px; color: var(--ink-3); }
+  .dm-body { display: grid; grid-template-columns: 172px 1fr; min-height: 330px; }
+  .dm-side { background: var(--forest); color: rgba(247, 244, 237, 0.7); padding: 14px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .dm-brand { display: flex; align-items: center; gap: 8px; color: var(--cream); font-weight: 600; margin: 0 4px 14px; }
+  .dm-brand :global(svg rect) { fill: var(--cream); }
+  .dm-brand :global(svg path) { fill: var(--forest); }
+  .dm-nav { padding: 7px 9px; border-radius: 7px; position: relative; }
+  .dm-nav.on { background: rgba(217, 164, 64, 0.22); color: var(--cream); }
+  .dm-main { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .dm-head { display: flex; justify-content: space-between; align-items: flex-end; }
+  .dm-k { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .dm-h { font-family: var(--font-heading); font-size: 20px; font-weight: 600; }
+  .dm-btn { background: var(--forest); color: var(--cream); padding: 6px 10px; border-radius: 7px; font-weight: 600; font-size: 11px; }
+  .dm-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .dm-tile { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; position: relative; overflow: hidden; }
+  .dm-tile.hl { background: rgba(217, 164, 64, 0.14); border-color: rgba(217, 164, 64, 0.4); }
+  .dm-v { font-family: var(--font-heading); font-size: 19px; font-weight: 600; margin-top: 2px; }
+  .dm-spark { position: absolute; right: 10px; bottom: 12px; width: 46px; height: 18px; background-repeat: no-repeat; background-size: contain; }
+  .s1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 18'%3E%3Cpath d='M1 15 L9 12 L17 13 L25 8 L33 9 L45 3' fill='none' stroke='%232F6B33' stroke-width='2'/%3E%3C/svg%3E"); }
+  .s2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 18'%3E%3Cpath d='M1 12 L9 13 L17 9 L25 10 L33 6 L45 5' fill='none' stroke='%232F6B33' stroke-width='2'/%3E%3C/svg%3E"); }
+  .s3 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 18'%3E%3Cpath d='M1 16 L9 14 L17 15 L25 11 L33 6 L45 2' fill='none' stroke='%23B4532A' stroke-width='2'/%3E%3C/svg%3E"); }
+  .dm-table { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .dm-row { display: grid; grid-template-columns: 1.6fr 1fr 0.7fr 1fr; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--rule); align-items: center; }
+  .dm-row:not(.dm-th) { animation: rowIn 0.6s var(--ease-out) both; animation-delay: calc(0.8s + var(--r) * 0.12s); }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } }
+  .dm-th { border-top: 0; background: var(--paper); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .who { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+  .who i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: var(--paper-3); display: grid; place-items: center; font-size: 9px; font-weight: 700; color: var(--soil); }
+  .pill { width: fit-content; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; background: rgba(47, 107, 51, 0.12); color: var(--leaf); }
+  .p-visitdue { background: rgba(217, 164, 64, 0.2); color: #8A6216; }
+  .p-salerequest { background: rgba(180, 83, 42, 0.14); color: var(--clay); }
+  .dm-tag { position: absolute; right: 12px; bottom: 10px; font-size: 10px; color: var(--ink-3); background: var(--card); padding: 2px 6px; border-radius: 4px; }
+
+  @media (max-width: 640px) {
+    .dm-body { grid-template-columns: 1fr; }
+    .dm-side { flex-direction: row; overflow: hidden; flex-wrap: nowrap; }
+    .dm-brand { display: none; }
+    .dm-nav { white-space: nowrap; }
+    .dm-tiles { grid-template-columns: 1fr 1fr; }
+    .dm-tile:nth-child(3) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dm-row { animation: none !important; } }
+</style>

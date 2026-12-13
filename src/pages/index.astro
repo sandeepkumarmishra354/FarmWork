@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getPath } from '../utils/paths';
-import FeatureTabs from '../components/ui/FeatureTabs';
+import AppBand from '../components/ui/AppBand.astro';
+import { PLAY_STORE_URL } from '../data/app';
 import FieldScene from '../components/ui/FieldScene.astro';
 import CropTicker from '../components/ui/CropTicker.astro';
 import Stamp from '../components/ui/Stamp.astro';
@@ -40,16 +41,16 @@ import Sprout from '../components/ui/Sprout.astro';
         <h1 class="display fade-up delay-1">
           The OS for India's <em class="italic-accent">Agriculture.</em>
         </h1>
-        <p class="hero-hi hi fade-up delay-2">किसान · मज़दूर · मशीन · दुकान — एक ही प्लेटफ़ॉर्म पर</p>
+        <p class="hero-hi hi fade-up delay-2">किसान · सेवा प्रदाता · FPC — एक ही प्लेटफ़ॉर्म पर</p>
         <p class="lede fade-up delay-2">
-          We connect farmers, worker-agents, input and mechanization partners dynamically via one rural operating system.
+          FarmWork connects farmers, service providers and FPCs on one platform — labour, machinery, inputs, farm records and procurement.
         </p>
         <div class="hero-actions fade-up delay-3">
-          <a href={getPath("/about")} class="btn">
-            See the vision
+          <a href={PLAY_STORE_URL} class="btn" target="_blank" rel="noopener">
+            Get the app
             <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
           </a>
-          <a href={getPath("/partner-with-us")} class="btn btn-ghost">Partner with us</a>
+          <a href={getPath("/fpc")} class="btn btn-ghost">FPC dashboard</a>
         </div>
       </div>
 
@@ -69,24 +70,56 @@ import Sprout from '../components/ui/Sprout.astro';
 
   <CropTicker />
 
-  <!-- ── COMMUNITY ────────────────────────────────────────── -->
+  <!-- ── THREE PROPOSITIONS ────────────────────────────────── -->
   <section class="section">
     <div class="container">
       <div class="section-head">
         <div data-reveal>
-          <p class="eyebrow">The Community</p>
-          <h2 class="h-xl">Four stakeholders.<br />One connected <em class="italic-accent">ecosystem.</em></h2>
+          <p class="eyebrow">One platform</p>
+          <h2 class="h-xl">Three ways FarmWork <em class="italic-accent">works.</em></h2>
         </div>
         <p class="lede" data-reveal style="--d:120ms">
-          Aligning stakeholders through a shared digital thread to turn individual efforts into collective impact.
+          For the farmer in the field, the people who serve them, and the institutions that bring them together.
         </p>
       </div>
 
-      <div data-reveal style="--d:160ms">
-        <FeatureTabs client:visible />
+      <div class="props">
+        {[
+          {
+            href: '/farmers', n: '01', hi: 'किसान', title: 'FarmWork for Farmers',
+            text: 'Access agricultural labour, machinery and local input services.',
+            tags: ['Book services', 'Track costs', 'Sell to your FPC'],
+            img: '/media/img-6.jpeg', alt: 'A farmer tending crop rows',
+          },
+          {
+            href: '/service-providers', n: '02', hi: 'सेवा प्रदाता', title: 'FarmWork for Service Providers',
+            sub: 'Labour Agents, Mechanisation Agents and Input Shops',
+            text: 'Organise workers, manage bookings, record sales and grow service networks.',
+            tags: ['Labour agents', 'Machinery', 'Input shops'],
+            img: '/media/mechanization.jpeg', alt: 'A power weeder working between mulched beds',
+          },
+          {
+            href: '/fpc', n: '03', hi: 'FPC', title: 'FarmWork for FPCs and Farmer Institutions',
+            text: 'Digitise farmer networks, coordinate field teams and strengthen agricultural service delivery.',
+            tags: ['FPC dashboard', 'Field teams', 'Procurement'],
+            img: '/media/img-5.jpeg', alt: 'Farmers gathered in a field',
+          },
+        ].map((p, i) => (
+          <a href={getPath(p.href)} class="prop" data-reveal style={`--d:${i * 120}ms`}>
+            <figure class="prop-img"><img src={getPath(p.img)} alt={p.alt} loading="lazy" /></figure>
+            <p class="prop-k"><span class="ledger-num">{p.n}</span><span class="hi">{p.hi}</span></p>
+            <h3>{p.title}</h3>
+            {p.sub && <p class="prop-sub">({p.sub})</p>}
+            <p class="prop-text">{p.text}</p>
+            <ul class="prop-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+            <span class="prop-go">Explore <span class="arr">→</span></span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
+
+  <AppBand />
 
   <!-- ── ON THE GROUND ────────────────────────────────────── -->
   <section class="section bg-paper-2 ground">
@@ -102,10 +135,10 @@ import Sprout from '../components/ui/Sprout.astro';
       </div>
 
       <div class="ground-grid">
-        <figure class="g1" data-reveal="wipe"><img src={getPath("/media/img-6.jpeg")} alt="A farm worker tending crop rows" loading="lazy" /><figcaption>Tending the rows</figcaption></figure>
+        <figure class="g1" data-reveal="wipe"><img src={getPath("/media/img-2.jpeg")} alt="A crate of freshly picked cucumbers between crop rows" loading="lazy" /><figcaption>Picked this morning</figcaption></figure>
         <figure class="g2" data-reveal="wipe" style="--d:120ms"><img src={getPath("/media/img-1.jpeg")} alt="Vineyard rows under a trellis canopy" loading="lazy" /><figcaption>Vineyard canopy</figcaption></figure>
-        <figure class="g3" data-reveal="wipe" style="--d:240ms"><img src={getPath("/media/img-2.jpeg")} alt="A crate of freshly picked cucumbers between crop rows" loading="lazy" /><figcaption>Picked this morning</figcaption></figure>
-        <figure class="g4" data-reveal="wipe" style="--d:360ms"><img src={getPath("/media/img-5.jpeg")} alt="Farmers gathered in a field" loading="lazy" /><figcaption>Field day with farmers</figcaption></figure>
+        <figure class="g3" data-reveal="wipe" style="--d:240ms"><img src={getPath("/media/img-3.jpeg")} alt="Bottle gourds hanging from a trellis" loading="lazy" /><figcaption>Gourds on the trellis</figcaption></figure>
+        <figure class="g4" data-reveal="wipe" style="--d:360ms"><img src={getPath("/media/img-4.jpeg")} alt="Rows of vegetable crops on raised beds" loading="lazy" /><figcaption>Rows on raised beds</figcaption></figure>
       </div>
     </div>
   </section>
@@ -160,6 +193,22 @@ import Sprout from '../components/ui/Sprout.astro';
   .hero-media :global(.hero-stamp) { position: absolute; left: -56px; bottom: 12%; z-index: 3; }
   :global(.hero-field) { margin-top: -1.5rem; position: relative; z-index: 1; }
 
+  .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
+  .prop { display: flex; flex-direction: column; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
+  .prop-img { margin: 0 0 1.5rem; aspect-ratio: 4 / 4.4; border-radius: 999px 999px 16px 16px; overflow: hidden; background: var(--paper-3); }
+  .prop-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+  .prop:hover .prop-img img { transform: scale(1.05); }
+  .prop-k { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem; color: var(--soil); }
+  .prop h3 { font-size: clamp(1.5rem, 2.2vw, 1.95rem); font-weight: 560; line-height: 1.12; transition: color 0.25s; }
+  .prop:hover h3 { color: var(--leaf); }
+  .prop-sub { font-size: 0.9rem; color: var(--soil); margin-top: 0.4rem; }
+  .prop-text { color: var(--ink-2); line-height: 1.55; margin: 0.85rem 0 1.25rem; flex: 1; }
+  .prop-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+  .prop-tags li { font-size: 0.8rem; padding: 0.3rem 0.65rem; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); }
+  .prop-go { font-weight: 600; display: inline-flex; gap: 0.4rem; }
+  .prop-go .arr { transition: transform 0.3s var(--ease-out); }
+  .prop:hover .prop-go .arr { transform: translateX(5px); }
+
   .ground-grid {
     display: grid;
     grid-template-columns: 1.1fr 1fr 0.9fr;
@@ -185,19 +234,54 @@ import Sprout from '../components/ui/Sprout.astro';
   .cta .lede { margin: 0 auto; }
   .cta-actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 2.25rem; flex-wrap: wrap; }
 
+  @media (max-width: 960px) {
+    .props { grid-template-columns: 1fr; max-width: 560px; }
+  }
   @media (max-width: 900px) {
     .hero-grid { grid-template-columns: 1fr; }
     .hero-media { justify-self: center; width: min(100%, 420px); }
     .hero-media :global(.hero-stamp) { left: -14px; bottom: -36px; }
     :global(.hero-field) { margin-top: -2rem; }
-    .ground-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 220px 220px; }
+    .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
+  .prop { display: flex; flex-direction: column; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
+  .prop-img { margin: 0 0 1.5rem; aspect-ratio: 4 / 4.4; border-radius: 999px 999px 16px 16px; overflow: hidden; background: var(--paper-3); }
+  .prop-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+  .prop:hover .prop-img img { transform: scale(1.05); }
+  .prop-k { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem; color: var(--soil); }
+  .prop h3 { font-size: clamp(1.5rem, 2.2vw, 1.95rem); font-weight: 560; line-height: 1.12; transition: color 0.25s; }
+  .prop:hover h3 { color: var(--leaf); }
+  .prop-sub { font-size: 0.9rem; color: var(--soil); margin-top: 0.4rem; }
+  .prop-text { color: var(--ink-2); line-height: 1.55; margin: 0.85rem 0 1.25rem; flex: 1; }
+  .prop-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+  .prop-tags li { font-size: 0.8rem; padding: 0.3rem 0.65rem; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); }
+  .prop-go { font-weight: 600; display: inline-flex; gap: 0.4rem; }
+  .prop-go .arr { transition: transform 0.3s var(--ease-out); }
+  .prop:hover .prop-go .arr { transform: translateX(5px); }
+
+  .ground-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 220px 220px; }
     .g1 { grid-row: span 2; }
     .g2 { grid-column: span 1; }
     .g4 { grid-column: span 2; }
   }
   @media (max-width: 600px) {
     .hero-actions .btn, .cta-actions .btn { width: 100%; }
-    .ground-grid { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 240px; }
+    .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
+  .prop { display: flex; flex-direction: column; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
+  .prop-img { margin: 0 0 1.5rem; aspect-ratio: 4 / 4.4; border-radius: 999px 999px 16px 16px; overflow: hidden; background: var(--paper-3); }
+  .prop-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+  .prop:hover .prop-img img { transform: scale(1.05); }
+  .prop-k { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem; color: var(--soil); }
+  .prop h3 { font-size: clamp(1.5rem, 2.2vw, 1.95rem); font-weight: 560; line-height: 1.12; transition: color 0.25s; }
+  .prop:hover h3 { color: var(--leaf); }
+  .prop-sub { font-size: 0.9rem; color: var(--soil); margin-top: 0.4rem; }
+  .prop-text { color: var(--ink-2); line-height: 1.55; margin: 0.85rem 0 1.25rem; flex: 1; }
+  .prop-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+  .prop-tags li { font-size: 0.8rem; padding: 0.3rem 0.65rem; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); }
+  .prop-go { font-weight: 600; display: inline-flex; gap: 0.4rem; }
+  .prop-go .arr { transition: transform 0.3s var(--ease-out); }
+  .prop:hover .prop-go .arr { transform: translateX(5px); }
+
+  .ground-grid { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 240px; }
     .g1 { grid-row: span 1; border-radius: 14px !important; }
     .g4 { grid-column: span 1; }
   }

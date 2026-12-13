@@ -331,6 +331,27 @@ button { font: inherit; }
   line-height: 1.6;
 }
 
+/* ── Leaf bullet list ───────────────────────────────────────── */
+.leaf-list { border-top: 1px solid var(--rule); }
+.leaf-list li { padding: 0.75rem 0 0.75rem 1.75rem; border-bottom: 1px dashed var(--rule); position: relative; line-height: 1.45; }
+.leaf-list li::before {
+  content: ''; position: absolute; left: 0; top: 0.95rem; width: 15px; height: 15px;
+  background: var(--leaf);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V11C12 6 8 3 3 3c0 5 3.5 8 9 8m0 0c0-4 3-7 9-7 0 4-3 7-9 7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V11C12 6 8 3 3 3c0 5 3.5 8 9 8m0 0c0-4 3-7 9-7 0 4-3 7-9 7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ── Page hero (inner pages) ───────────────────────────────── */
+.pg-hero { padding: clamp(8rem, 13vw, 10rem) 0 clamp(4rem, 7vw, 6rem); }
+.pg-hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.pg-hero .display { font-size: clamp(2.6rem, 6vw, 5.25rem); margin-bottom: 1rem; }
+.pg-hi { font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: var(--soil); margin-bottom: 1rem; }
+.pg-arch { aspect-ratio: 4 / 5; }
+@media (max-width: 860px) {
+  .pg-hero-grid { grid-template-columns: 1fr; }
+  .pg-arch { max-width: 420px; }
+}
+
 /* ── Plain card ─────────────────────────────────────────────── */
 .card {
   background: var(--card);
