@@ -30,6 +30,7 @@ const {
 <html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
+    <script is:inline>document.documentElement.classList.add("js")</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href={getPath("/favicon.ico")} sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href={getPath("/favicon.svg")} />
@@ -58,5 +59,51 @@ const {
       </main>
       <Footer />
     </div>
+
+    <script>
+      // Scroll reveal: [data-reveal] animates in, [data-observe] just gets .is-in
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal], [data-observe]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+        targets.forEach((el) => io.observe(el));
+      } else {
+        targets.forEach((el) => el.classList.add('is-in'));
+      }
+
+      // Count-up numbers: <span data-count="140" data-suffix="M+">
+      const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cio = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target as HTMLElement;
+          cio.unobserve(el);
+          const end = Number(el.dataset.count);
+          const pre = el.dataset.prefix ?? '';
+          const suf = el.dataset.suffix ?? '';
+          if (reduce || end === 0) { el.textContent = pre + end + suf; return; }
+          const t0 = performance.now();
+          const dur = 1600;
+          const tick = (t: number) => {
+            const k = Math.min(1, (t - t0) / dur);
+            const v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+            el.textContent = pre + v + suf;
+            if (k < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      }, { threshold: 0.4 });
+      counters.forEach((el) => cio.observe(el));
+    </script>
   </body>
 </html>

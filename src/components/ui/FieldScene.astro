@@ -1,0 +1,280 @@
+---
+/**
+ * FieldScene — hand-built, animated SVG field strip.
+ *  variant="full"  : hills, trees, hut, crop rows, a tractor ploughing across,
+ *                    birds and swaying wheat in the foreground.
+ *  variant="wheat" : foreground wheat only (used on dark footer).
+ * Crops "grow" from the soil when the strip scrolls into view.
+ * All motion is CSS; prefers-reduced-motion freezes it.
+ */
+export interface Props {
+  variant?: 'full' | 'wheat';
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { variant = 'full', tone = 'light', class: className = '' } = Astro.props;
+
+// Deterministic pseudo-random so builds are stable.
+let seed = variant === 'full' ? 7 : 19;
+const rnd = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+
+const W = 1440;
+const H = 260;
+
+// Foreground wheat stalks — clustered, with gaps so it reads as a field edge.
+const stalks: { x: number; s: number; d: number; dur: number; g: number }[] = [];
+for (let x = -10; x < W + 20; ) {
+  const cluster = 3 + Math.floor(rnd() * 5);
+  for (let i = 0; i < cluster; i++) {
+    stalks.push({
+      x: x + i * (7 + rnd() * 6),
+      s: 0.7 + rnd() * 0.6,
+      d: -rnd() * 4,
+      dur: 3.2 + rnd() * 2.2,
+      g: Math.round(rnd() * 600),
+    });
+  }
+  x += cluster * 11 + 40 + rnd() * (variant === 'full' ? 120 : 60);
+}
+
+// Mid-field crop tufts in two rows.
+const tufts: { x: number; y: number; s: number; g: number }[] = [];
+if (variant === 'full') {
+  [186, 199].forEach((y, row) => {
+    for (let x = row * 9; x < W; x += 18 + rnd() * 4) {
+      tufts.push({ x, y, s: 0.7 + rnd() * 0.5, g: Math.round((x / W) * 900) });
+    }
+  });
+}
+
+const dark = tone === 'dark';
+---
+
+<div class={`field-scene fs-${variant} fs-${tone} ${className}`} data-observe aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" role="presentation">
+    <defs>
+      <!-- Wheat stalk, base at 0,0 -->
+      <symbol id={`wheat-${variant}`} overflow="visible">
+        <path d="M0 0 C1.5 -28 -1.5 -58 0 -80" fill="none" stroke-width="1.8" class="fs-stem" />
+        <path d="M0 -24 C8 -34 15 -38 24 -40 C15 -33 8 -28 0 -27Z" class="fs-leaf" />
+        <path d="M0 -40 C-7 -48 -12 -52 -19 -53 C-12 -47 -7 -44 0 -43Z" class="fs-leaf" />
+        <g class="fs-ear">
+          <ellipse cx="-2.8" cy="-84" rx="2.6" ry="4.6" transform="rotate(-22 -2.8 -84)" />
+          <ellipse cx="2.8" cy="-88" rx="2.6" ry="4.6" transform="rotate(22 2.8 -88)" />
+          <ellipse cx="-2.8" cy="-92" rx="2.6" ry="4.6" transform="rotate(-22 -2.8 -92)" />
+          <ellipse cx="2.8" cy="-96" rx="2.6" ry="4.6" transform="rotate(22 2.8 -96)" />
+          <ellipse cx="-2.6" cy="-100" rx="2.4" ry="4.3" transform="rotate(-22 -2.6 -100)" />
+          <ellipse cx="2.6" cy="-104" rx="2.4" ry="4.3" transform="rotate(22 2.6 -104)" />
+          <ellipse cx="0" cy="-109" rx="2.2" ry="4.4" />
+        </g>
+        <path d="M-4 -86 L-11 -104 M4 -90 L11 -108 M-4 -94 L-10 -112 M4 -98 L10 -116 M0 -112 L0 -124" class="fs-awn" fill="none" stroke-width="0.8" />
+      </symbol>
+    </defs>
+
+    {variant === 'full' && (
+      <>
+        <!-- Sun -->
+        <g class="fs-sun">
+          <circle cx="905" cy="118" r="64" class="fs-sun-halo" />
+          <circle cx="905" cy="118" r="40" class="fs-sun-disc" />
+        </g>
+
+        <!-- Birds -->
+        <g class="fs-birds">
+          <g class="fs-bird b1"><path d="M0 0 q6 -7 12 0 q6 -7 12 0" /></g>
+          <g class="fs-bird b2"><path d="M0 0 q5 -6 10 0 q5 -6 10 0" /></g>
+          <g class="fs-bird b3"><path d="M0 0 q4 -5 8 0 q4 -5 8 0" /></g>
+        </g>
+
+        <!-- Far hills -->
+        <path class="fs-hill-far" d="M0 168 C120 140 240 150 360 158 C520 168 620 128 780 134 C930 140 1010 162 1160 150 C1280 140 1360 146 1440 156 L1440 260 L0 260Z" />
+
+        <!-- Trees & hut on the ridge -->
+        <g class="fs-trees">
+          <g transform="translate(160 150)"><rect x="-2" y="-4" width="4" height="16" class="fs-trunk" /><circle cx="0" cy="-14" r="16" /><circle cx="-12" cy="-6" r="10" /><circle cx="12" cy="-7" r="11" /></g>
+          <g transform="translate(236 156)"><rect x="-1.5" y="-2" width="3" height="10" class="fs-trunk" /><circle cx="0" cy="-9" r="10" /></g>
+          <g transform="translate(612 140) scale(1.2)"><rect x="-2" y="-4" width="4" height="16" class="fs-trunk" /><circle cx="0" cy="-16" r="15" /><circle cx="-13" cy="-7" r="10" /><circle cx="13" cy="-6" r="10" /></g>
+          <!-- Palm -->
+          <g transform="translate(1290 146)" class="fs-palm"><path d="M0 0 C2 -18 1 -34 3 -52" fill="none" stroke-width="3" class="fs-trunk-s" /><path d="M3 -52 C-10 -56 -20 -50 -26 -42 M3 -52 C14 -58 24 -52 30 -44 M3 -52 C-6 -62 -14 -66 -22 -64 M3 -52 C10 -64 18 -68 26 -66 M3 -52 C3 -62 4 -68 6 -72" fill="none" stroke-width="3" stroke-linecap="round" /></g>
+          <!-- Hut -->
+          <g transform="translate(1210 150)"><rect x="-16" y="-14" width="32" height="18" class="fs-hut-wall" /><path d="M-22 -12 L0 -32 L22 -12Z" class="fs-hut-roof" /><rect x="-4" y="-7" width="8" height="11" class="fs-hut-door" /></g>
+        </g>
+
+        <!-- Near field -->
+        <path class="fs-field" d="M0 182 C200 174 420 178 720 176 C1000 174 1220 180 1440 176 L1440 260 L0 260Z" />
+        <g class="fs-tufts">
+          {tufts.map((t) => (
+            <g transform={`translate(${t.x.toFixed(1)} ${t.y}) scale(${t.s.toFixed(2)})`}>
+              <path class="fs-grow" style={`--g:${t.g}ms`} d="M0 0 C-1 -5 -4 -8 -7 -9 M0 0 C1 -6 0 -10 1 -13 M0 0 C1 -5 4 -8 7 -9" />
+            </g>
+          ))}
+        </g>
+
+        <!-- Ploughed track -->
+        <path class="fs-track" d="M0 210 C360 206 720 209 1080 207 C1260 206 1360 208 1440 207 L1440 260 L0 260Z" />
+
+        <!-- Tractor -->
+        <g class="fs-tractor-run">
+          <g class="fs-tractor">
+            <g class="fs-dust">
+              <circle cx="-14" cy="-8" r="6" class="p1" />
+              <circle cx="-22" cy="-12" r="8" class="p2" />
+              <circle cx="-30" cy="-6" r="5" class="p3" />
+            </g>
+            <!-- body -->
+            <path class="fs-t-body" d="M14 -26 L66 -26 L72 -18 L92 -18 C96 -18 98 -16 98 -12 L98 -6 L14 -6Z" />
+            <path class="fs-t-cab" d="M20 -26 L22 -56 L54 -56 L58 -26 M24 -52 L52 -52" fill="none" stroke-width="3" stroke-linejoin="round" />
+            <rect x="18" y="-59" width="42" height="4" rx="1.5" class="fs-t-roof" />
+            <rect x="78" y="-34" width="3" height="16" class="fs-t-pipe" />
+            <!-- wheels -->
+            <g class="fs-wheel-big" transform="translate(30 -6)"><g class="fs-spin"><circle r="20" class="fs-tyre" /><circle r="9" class="fs-rim" /><path d="M-20 0 H20 M0 -20 V20 M-14 -14 L14 14 M14 -14 L-14 14" class="fs-tread" /></g></g>
+            <g class="fs-wheel-small" transform="translate(88 0)"><g class="fs-spin fast"><circle r="11" class="fs-tyre" /><circle r="5" class="fs-rim" /><path d="M-11 0 H11 M0 -11 V11" class="fs-tread" /></g></g>
+            <!-- plough -->
+            <path class="fs-t-plough" d="M10 -12 L-4 -12 L-10 2 M-2 -12 L-6 2" fill="none" stroke-width="3" stroke-linecap="round" />
+          </g>
+        </g>
+      </>
+    )}
+
+    <!-- Foreground soil -->
+    <path class="fs-soil" d={variant === 'full'
+      ? 'M0 232 C240 226 520 230 760 228 C1020 226 1240 231 1440 228 L1440 260 L0 260Z'
+      : 'M0 246 C360 242 720 245 1080 243 C1260 242 1360 244 1440 243 L1440 260 L0 260Z'} />
+
+    <!-- Foreground wheat -->
+    <g class="fs-wheat">
+      {stalks.map((s) => (
+        <g transform={`translate(${s.x.toFixed(1)} ${variant === 'full' ? 248 : 256}) scale(${s.s.toFixed(2)})`}>
+          <g class="fs-grow" style={`--g:${s.g}ms`}>
+            <g class="fs-sway" style={`animation-delay:${s.d.toFixed(2)}s;animation-duration:${s.dur.toFixed(2)}s`}>
+              <use href={`#wheat-${variant}`} />
+            </g>
+          </g>
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .field-scene {
+    position: relative;
+    width: 100%;
+    height: clamp(170px, 19vw, 280px);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .field-scene.fs-wheat { height: clamp(90px, 9vw, 140px); }
+  .field-scene svg { width: 100%; height: 100%; display: block; }
+
+  /* Palette — light */
+  .fs-light .fs-hill-far { fill: #CBC6A2; }
+  .fs-light .fs-trees { fill: #7D8C56; }
+  .fs-light .fs-trunk { fill: #6B4426; }
+  .fs-light .fs-trunk-s, .fs-light .fs-palm path { stroke: #6E7F45; }
+  .fs-light .fs-palm .fs-trunk-s { stroke: #6B4426; }
+  .fs-light .fs-hut-wall { fill: #D4B48A; }
+  .fs-light .fs-hut-roof { fill: #9A7442; }
+  .fs-light .fs-hut-door { fill: #6B4426; }
+  .fs-light .fs-field { fill: #8FA455; }
+  .fs-light .fs-tufts path { stroke: #4F7A32; }
+  .fs-light .fs-track { fill: #9A6A3E; }
+  .fs-light .fs-soil { fill: #6B4426; }
+  .fs-sun-disc { fill: #EBC877; }
+  .fs-sun-halo { fill: #EBC877; opacity: 0.28; }
+  .fs-birds path { fill: none; stroke: #15211B; stroke-width: 1.6; stroke-linecap: round; }
+
+  .fs-stem { stroke: #B98A2F; }
+  .fs-leaf { fill: #A7893A; }
+  .fs-ear { fill: #D9A440; }
+  .fs-awn { stroke: #C99A3C; }
+
+  /* Palette — dark (footer) */
+  .fs-dark .fs-soil { fill: #12291F; }
+  .fs-dark .fs-stem { stroke: #8C7333; }
+  .fs-dark .fs-leaf { fill: #6F6230; }
+  .fs-dark .fs-ear { fill: #C9963A; }
+  .fs-dark .fs-awn { stroke: #A88536; }
+
+  .fs-tufts path { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+
+  /* Tractor */
+  .fs-t-body { fill: #B4532A; }
+  .fs-t-cab { stroke: #15211B; }
+  .fs-t-roof { fill: #15211B; }
+  .fs-t-pipe { fill: #15211B; }
+  .fs-t-plough { stroke: #3A2A1C; }
+  .fs-tyre { fill: #15211B; }
+  .fs-rim { fill: #D9A440; }
+  .fs-tread { stroke: #2C3A31; stroke-width: 2; }
+  .fs-dust circle { fill: #C9A57A; opacity: 0; }
+
+  .fs-tractor-run {
+    animation: drive 34s linear infinite;
+    transform: translate(-160px, 214px);
+  }
+  @keyframes drive {
+    from { transform: translate(-160px, 214px); }
+    to { transform: translate(1620px, 214px); }
+  }
+  .fs-tractor { animation: chug 0.45s ease-in-out infinite alternate; }
+  @keyframes chug { to { transform: translateY(-1.2px); } }
+  .fs-spin { animation: spin 1.6s linear infinite; }
+  .fs-spin.fast { animation-duration: 0.9s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .fs-dust .p1 { animation: puff 1.4s ease-out infinite; }
+  .fs-dust .p2 { animation: puff 1.4s ease-out 0.45s infinite; }
+  .fs-dust .p3 { animation: puff 1.4s ease-out 0.9s infinite; }
+  @keyframes puff {
+    0% { opacity: 0.7; transform: translate(0, 0) scale(0.5); }
+    100% { opacity: 0; transform: translate(-26px, -10px) scale(1.6); }
+  }
+
+  .fs-sun { animation: sunrise 2.4s var(--ease-out) both; }
+  @keyframes sunrise { from { transform: translateY(40px); opacity: 0; } }
+  .fs-sun-halo { transform-box: fill-box; transform-origin: center; animation: halo 6s ease-in-out infinite; }
+  @keyframes halo { 50% { transform: scale(1.12); } }
+
+  .fs-birds { animation: fly 46s linear infinite; }
+  @keyframes fly {
+    from { transform: translate(-120px, 60px); }
+    to { transform: translate(1560px, 20px); }
+  }
+  .fs-bird { transform-box: fill-box; transform-origin: center; animation: flap 0.7s ease-in-out infinite alternate; }
+  .b2 path { transform: translate(34px, 14px); }
+  .b3 path { transform: translate(64px, -6px); }
+  .fs-bird.b2 { animation-delay: -0.3s; }
+  .fs-bird.b3 { animation-delay: -0.5s; }
+  @keyframes flap { to { transform: scaleY(0.35); } }
+
+  /* Wheat sway */
+  .fs-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: sway 4s ease-in-out infinite alternate;
+  }
+  @keyframes sway {
+    from { transform: rotate(-3.5deg); }
+    to { transform: rotate(4deg); }
+  }
+
+  /* Grow on reveal */
+  .fs-grow {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(0);
+    transition: transform 1.4s cubic-bezier(0.34, 1.4, 0.5, 1);
+    transition-delay: var(--g, 0ms);
+  }
+  .field-scene.is-in .fs-grow { transform: scaleY(1); }
+  :global(html:not(.js)) .fs-grow { transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fs-tractor-run { animation: none !important; transform: translate(420px, 214px); }
+    .fs-birds, .fs-bird, .fs-sway, .fs-spin, .fs-tractor, .fs-dust circle, .fs-sun-halo { animation: none !important; }
+    .fs-grow { transform: none !important; transition: none !important; }
+  }
+</style>

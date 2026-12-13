@@ -1,262 +1,208 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Home, Eye, Handshake, Mail, ArrowRight, Smartphone } from 'lucide-react';
+import { Menu, X, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getPath } from '../../utils/paths';
 import Logo from '../ui/Logo';
 
 const navItems = [
-  { href: '/',                label: 'Home',          icon: Home,        desc: 'Back to start'          },
-  { href: '/about',           label: 'Vision',        icon: Eye,         desc: 'What we\'re building'  },
-  { href: '/product',         label: 'Product',       icon: Smartphone,  desc: 'Mobile app coming soon' },
-  { href: '/partner-with-us', label: 'Partner With Us', icon: Handshake, desc: 'Join the ecosystem'     },
-  { href: '/contact',         label: 'Contact',       icon: Mail,        desc: 'Get in touch'           },
+  { href: '/',                label: 'Home',            hi: 'होम'          },
+  { href: '/about',           label: 'Vision',          hi: 'दृष्टि'        },
+  { href: '/product',         label: 'Product',         hi: 'ऐप'           },
+  { href: '/partner-with-us', label: 'Partner With Us', hi: 'साझेदारी'      },
+  { href: '/contact',         label: 'Contact',         hi: 'संपर्क'        },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled]   = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activePath, setActivePath] = useState('/');
-  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    const onResize = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener('scroll', onScroll);
-    window.addEventListener('resize', onResize);
-    onResize(); // run once on mount
-    const path = window.location.pathname.replace(/\/$/, '') || '/';
-    setActivePath(path);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    setActivePath(window.location.pathname.replace(/\/$/, '') || '/');
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = drawerOpen ? 'hidden' : '';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [drawerOpen]);
 
   const isActive = (href: string) => {
     const resolved = getPath(href).replace(/\/$/, '') || '/';
     return activePath === resolved || (href !== '/' && activePath.startsWith(resolved));
   };
 
-  // Lock body scroll when drawer is open
-  useEffect(() => {
-    document.body.style.overflow = drawerOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [drawerOpen]);
-
   return (
     <>
-      {/* ─── Top Bar ─────────────────────────────────────────── */}
-      <header style={{
-        position: 'fixed',
-        top: 0,
-        width: '100%',
-        zIndex: 100,
-        transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-        background: scrolled ? 'rgba(248, 250, 252, 0.92)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(20px)' : 'none',
-        padding: scrolled
-          ? '0.875rem 0'
-          : isMobile ? '0.875rem 0' : '2rem 0',
-      }}>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-
-          {/* Brand */}
-          <a href={getPath('/')} aria-label="FarmWork home" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-            <Logo size={isMobile ? 36 : 44} wordmarkSize={isMobile ? '1.5rem' : '1.75rem'} />
+      <header className={`fw-nav${scrolled ? ' is-scrolled' : ''}`}>
+        <div className="container fw-nav-inner">
+          <a href={getPath('/')} aria-label="FarmWork home" className="fw-brand">
+            <Logo size={40} wordmarkSize="1.6rem" />
           </a>
 
-          {/* Desktop Nav Links */}
-          <nav className="desktop-nav" style={{ display: 'flex', gap: '2.5rem', alignItems: 'center' }}>
-            <a href={getPath('/about')} className="nav-link">VISION</a>
-            <a href={getPath('/product')} className="nav-link">PRODUCT</a>
-            <a href={getPath('/partner-with-us')} className="nav-link">PARTNER WITH US</a>
-            <a href={getPath('/contact')} className="btn btn-primary" style={{ padding: '0.75rem 1.75rem' }}>CONTACT</a>
+          <nav className="fw-links" aria-label="Main">
+            {navItems.slice(1, 4).map((item) => (
+              <a key={item.href} href={getPath(item.href)} className={`fw-link${isActive(item.href) ? ' is-active' : ''}`}>
+                {item.label}
+              </a>
+            ))}
+            <a href={getPath('/contact')} className="btn fw-cta">
+              Contact <ArrowUpRight size={17} className="arr" />
+            </a>
           </nav>
 
-          {/* Mobile Hamburger */}
-          <button
-            className="mobile-toggle"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open menu"
-            style={{
-              display: 'none',
-              background: 'transparent',
-              border: '1.5px solid rgba(0,0,0,0.12)',
-              borderRadius: '10px',
-              cursor: 'pointer',
-              padding: '0.5rem 0.6rem',
-              lineHeight: 0,
-              backdropFilter: 'blur(8px)',
-              backgroundColor: 'rgba(255,255,255,0.7)',
-            }}
-          >
-            <Menu size={22} color="var(--text-primary)" />
+          <button className="fw-toggle" onClick={() => setDrawerOpen(true)} aria-label="Open menu" aria-expanded={drawerOpen}>
+            <Menu size={22} />
           </button>
         </div>
       </header>
 
-      {/* ─── Backdrop ────────────────────────────────────────── */}
-      <div
-        className={`drawer-backdrop${drawerOpen ? ' open' : ''}`}
-        onClick={() => setDrawerOpen(false)}
-      />
+      <div className={`fw-backdrop${drawerOpen ? ' open' : ''}`} onClick={() => setDrawerOpen(false)} />
 
-      {/* ─── Right Drawer ─────────────────────────────────────── */}
-      <div className={`nav-drawer${drawerOpen ? ' open' : ''}`} role="dialog" aria-modal="true">
-
-        {/* Drawer Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.5rem' }}>
+      <div className={`fw-drawer${drawerOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="fw-drawer-head">
           <Logo size={34} wordmarkSize="1.35rem" />
-          <button
-            onClick={() => setDrawerOpen(false)}
-            aria-label="Close menu"
-            style={{
-              background: 'var(--surface-color)',
-              border: '1px solid var(--surface-border)',
-              borderRadius: '10px',
-              cursor: 'pointer',
-              padding: '0.5rem',
-              lineHeight: 0,
-              transition: 'background 0.2s',
-            }}
-          >
-            <X size={20} color="var(--text-primary)" />
+          <button onClick={() => setDrawerOpen(false)} aria-label="Close menu" className="fw-close">
+            <X size={20} />
           </button>
         </div>
 
-        {/* Nav Items */}
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
-          {navItems.map(({ href, label, icon: Icon, desc }) => {
+        <nav className="fw-drawer-nav">
+          {navItems.map(({ href, label, hi }, i) => {
             const active = isActive(href);
             return (
               <a
                 key={href}
                 href={getPath(href)}
                 onClick={() => setDrawerOpen(false)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '1rem',
-                  padding: '1rem 1.1rem',
-                  borderRadius: '14px',
-                  textDecoration: 'none',
-                  background: active ? 'color-mix(in srgb, var(--primary) 8%, transparent)' : 'transparent',
-                  border: active ? '1px solid color-mix(in srgb, var(--primary) 20%, transparent)' : '1px solid transparent',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={e => {
-                  if (!active) (e.currentTarget as HTMLElement).style.background = 'var(--surface-color)';
-                }}
-                onMouseLeave={e => {
-                  if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent';
-                }}
+                className={`fw-drawer-link${active ? ' is-active' : ''}`}
+                style={{ transitionDelay: drawerOpen ? `${80 + i * 45}ms` : '0ms' }}
               >
-                {/* Icon bubble */}
-                <div style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '12px',
-                  background: active ? 'var(--primary)' : 'var(--surface-color)',
-                  border: '1px solid var(--surface-border)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  transition: 'all 0.2s ease',
-                }}>
-                  <Icon size={19} color={active ? '#ffffff' : 'var(--text-secondary)'} strokeWidth={active ? 2.5 : 1.75} />
-                </div>
-
-                {/* Label + desc */}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '1rem', color: active ? 'var(--primary)' : 'var(--text-primary)', lineHeight: 1.2 }}>
-                    {label}
-                  </p>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>
-                    {desc}
-                  </p>
-                </div>
-
-                {/* Arrow */}
-                <ArrowRight size={16} color={active ? 'var(--primary)' : 'var(--text-secondary)'} style={{ flexShrink: 0, opacity: active ? 1 : 0.4 }} />
+                <span className="num">0{i + 1}</span>
+                <span className="lbl">{label}</span>
+                <span className="hi">{hi}</span>
               </a>
             );
           })}
         </nav>
 
-        {/* Drawer Footer CTA */}
-        <div style={{ paddingTop: '1.5rem', borderTop: '1px solid var(--surface-border)' }}>
-          <a
-            href={getPath('/contact')}
-            onClick={() => setDrawerOpen(false)}
-            className="btn btn-primary"
-            style={{ width: '100%', justifyContent: 'center', borderRadius: '12px', padding: '1rem' }}
-          >
-            Get in Touch <ArrowRight size={18} style={{ marginLeft: '0.5rem' }} />
+        <div className="fw-drawer-foot">
+          <a href={getPath('/contact')} onClick={() => setDrawerOpen(false)} className="btn" style={{ width: '100%' }}>
+            Get in touch <ArrowRight size={18} className="arr" />
           </a>
-          <p style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '1rem', lineHeight: 1.5 }}>
-            Building India's agricultural operating system.
-          </p>
+          <p>Building India's agricultural operating system.</p>
         </div>
       </div>
 
       <style>{`
-        .nav-link {
-          font-weight: 600;
-          color: var(--text-primary);
-          text-decoration: none;
-          transition: opacity 0.2s ease;
-          font-size: 0.85rem;
-          letter-spacing: 0.05em;
-        }
-        .nav-link:hover { opacity: 0.55; }
-
-        /* ── Backdrop ── */
-        .drawer-backdrop {
-          display: none;
+        .fw-nav {
           position: fixed;
-          inset: 0;
-          z-index: 149;
-          background: rgba(0, 0, 0, 0);
-          backdrop-filter: blur(0px);
-          transition: background 0.35s ease, backdrop-filter 0.35s ease;
+          inset: 0 0 auto 0;
+          z-index: 100;
+          padding: 1.4rem 0;
+          transition: padding 0.4s var(--ease-out), background 0.4s ease, border-color 0.4s ease;
+          border-bottom: 1px solid transparent;
+        }
+        .fw-nav.is-scrolled {
+          padding: 0.7rem 0;
+          background: rgba(244, 239, 228, 0.9);
+          backdrop-filter: blur(12px) saturate(1.2);
+          -webkit-backdrop-filter: blur(12px) saturate(1.2);
+          border-bottom-color: var(--rule);
+        }
+        .fw-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+        .fw-brand { display: flex; align-items: center; }
+        .fw-links { display: flex; align-items: center; gap: 2.25rem; }
+        .fw-link {
+          position: relative;
+          font-weight: 500;
+          font-size: 0.98rem;
+          color: var(--ink);
+          padding: 0.35rem 0;
+        }
+        .fw-link::after {
+          content: '';
+          position: absolute;
+          left: 0; right: 0; bottom: -2px;
+          height: 2px;
+          background: var(--wheat);
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform 0.35s var(--ease-out);
+        }
+        .fw-link:hover::after, .fw-link.is-active::after { transform: scaleX(1); }
+        .fw-cta { padding: 0.75rem 1.15rem; font-size: 0.95rem; }
+        .fw-cta .arr { transition: transform 0.3s var(--ease-out); }
+        .fw-cta:hover .arr { transform: translate(2px, -2px); }
+
+        .fw-toggle {
+          display: none;
+          background: var(--card);
+          border: 1px solid var(--rule);
+          border-radius: 10px;
+          padding: 0.55rem;
+          color: var(--ink);
+          cursor: pointer;
+          line-height: 0;
+        }
+
+        .fw-backdrop {
+          position: fixed; inset: 0; z-index: 149;
+          background: rgba(10, 29, 23, 0);
           pointer-events: none;
+          transition: background 0.35s ease;
         }
-        .drawer-backdrop.open {
-          display: block;
-          background: rgba(0, 0, 0, 0.35);
-          backdrop-filter: blur(4px);
-          pointer-events: all;
-        }
+        .fw-backdrop.open { background: rgba(10, 29, 23, 0.45); pointer-events: auto; }
 
-        /* ── Drawer panel ── */
-        .nav-drawer {
-          display: none;
-          position: fixed;
-          top: 0;
-          right: 0;
-          bottom: 0;
-          width: min(85vw, 340px);
+        .fw-drawer {
+          position: fixed; top: 0; right: 0; bottom: 0;
+          width: min(88vw, 380px);
           z-index: 150;
-          background: #ffffff;
-          box-shadow: -8px 0 40px rgba(0,0,0,0.12);
-          padding: 1.5rem 1.25rem;
-          padding-top: calc(1.5rem + env(safe-area-inset-top));
-          padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
-          flex-direction: column;
-          transform: translateX(100%);
-          transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+          background: var(--paper);
+          display: flex; flex-direction: column;
+          padding: calc(1.25rem + env(safe-area-inset-top)) 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+          transform: translateX(105%);
+          transition: transform 0.45s var(--ease-out);
           overflow-y: auto;
+          box-shadow: -12px 0 40px rgba(10, 29, 23, 0.15);
+          visibility: hidden;
         }
-        .nav-drawer.open {
-          transform: translateX(0);
+        .fw-drawer.open { transform: none; visibility: visible; }
+        .fw-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2.25rem; }
+        .fw-close {
+          background: transparent; border: 1px solid var(--rule); border-radius: 10px;
+          padding: 0.5rem; line-height: 0; cursor: pointer; color: var(--ink);
         }
+        .fw-drawer-nav { display: flex; flex-direction: column; flex: 1; border-top: 1px solid var(--rule); }
+        .fw-drawer-link {
+          display: grid;
+          grid-template-columns: 2.2rem 1fr auto;
+          align-items: baseline;
+          padding: 1.1rem 0.25rem;
+          border-bottom: 1px solid var(--rule);
+          opacity: 0;
+          transform: translateX(16px);
+          transition: opacity 0.4s ease, transform 0.5s var(--ease-out), color 0.2s;
+        }
+        .fw-drawer.open .fw-drawer-link { opacity: 1; transform: none; }
+        .fw-drawer-link .num { font-family: var(--font-heading); font-style: italic; font-size: 0.85rem; color: var(--soil); }
+        .fw-drawer-link .lbl { font-family: var(--font-heading); font-size: 1.55rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+        .fw-drawer-link .hi { font-family: var(--font-hindi); font-size: 0.95rem; color: var(--ink-3); }
+        .fw-drawer-link.is-active .lbl { color: var(--leaf); font-style: italic; }
+        .fw-drawer-foot { padding-top: 1.5rem; }
+        .fw-drawer-foot p { text-align: center; font-size: 0.8rem; color: var(--ink-3); margin-top: 1rem; }
 
-        /* ── Mobile: show toggle + drawer, compact header ── */
-        @media (max-width: 768px) {
-          .desktop-nav { display: none !important; }
-          .mobile-toggle { display: block !important; }
-          .nav-drawer { display: flex; }
-          .drawer-backdrop { display: block; }
+        @media (max-width: 860px) {
+          .fw-links { display: none; }
+          .fw-toggle { display: block; }
+          .fw-nav { padding: 0.85rem 0; }
         }
       `}</style>
     </>

@@ -6,14 +6,14 @@ import FeatureTabs from '../components/ui/FeatureTabs.tsx';
 <Layout title="Platform Solutions | Interactive">
   
   {/* Hero Section */}
-  <section style="padding: 12rem 0 0 0; background: var(--bg-color); text-align: center;">
+  <section style="padding: 10rem 0 0 0;">
     <div class="container">
       <div class="fade-up">
-        <h1 class="heading-display" style="margin-bottom: 2rem;">
+        <h1 class="display" style="margin-bottom: 1.5rem;">
           Mutually<br/>
-          <span style="color: var(--primary);">Beneficial.</span>
+          <em class="italic-accent">Beneficial.</em>
         </h1>
-        <p style="font-size: 1.5rem; color: var(--text-secondary); max-width: 800px; margin: 0 auto;">
+        <p class="lede">
           Massive value generation across every node of the ecosystem. Select your segment to explore solutions.
         </p>
       </div>
@@ -21,7 +21,7 @@ import FeatureTabs from '../components/ui/FeatureTabs.tsx';
   </section>
 
   {/* Interactive Tab Dashboard */}
-  <section style="padding: 6rem 0 6rem 0; background: var(--bg-color);">
+  <section class="section">
     <div class="container fade-up delay-1">
       <FeatureTabs client:load />
     </div>

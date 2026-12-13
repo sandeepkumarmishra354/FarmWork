@@ -19,10 +19,14 @@ interface LogoProps {
   wordmarkSize?: string;
   /** Wordmark text colour. */
   textColor?: string;
+  /** Colour of the "Farm" half of the wordmark. */
+  accentColor?: string;
+  /** Cream badge with dark mark — for dark backgrounds. */
+  inverted?: boolean;
   className?: string;
 }
 
-export function LogoMark({ size = 40, title = 'FarmWork' }: { size?: number; title?: string }) {
+export function LogoMark({ size = 40, title = 'FarmWork', inverted = false }: { size?: number; title?: string; inverted?: boolean }) {
   return (
     <svg
       width={size}
@@ -32,8 +36,8 @@ export function LogoMark({ size = 40, title = 'FarmWork' }: { size?: number; tit
       aria-label={title}
       style={{ display: 'block', flexShrink: 0 }}
     >
-      <rect width="512" height="512" rx="112" fill={BRAND_DARK} />
-      <path transform="translate(127 86) scale(0.645)" fill={BRAND_CREAM} d={LOGO_MARK_PATH} />
+      <rect width="512" height="512" rx="112" fill={inverted ? BRAND_CREAM : BRAND_DARK} />
+      <path transform="translate(127 86) scale(0.645)" fill={inverted ? BRAND_DARK : BRAND_CREAM} d={LOGO_MARK_PATH} />
     </svg>
   );
 }
@@ -43,6 +47,8 @@ export default function Logo({
   showWordmark = true,
   wordmarkSize,
   textColor = 'var(--text-primary)',
+  accentColor = 'var(--primary)',
+  inverted = false,
   className,
 }: LogoProps) {
   return (
@@ -50,19 +56,19 @@ export default function Logo({
       className={className}
       style={{ display: 'inline-flex', alignItems: 'center', gap: `${Math.round(size * 0.28)}px` }}
     >
-      <LogoMark size={size} />
+      <LogoMark size={size} inverted={inverted} />
       {showWordmark && (
         <span
           style={{
             fontFamily: 'var(--font-heading)',
             fontSize: wordmarkSize ?? `${Math.round(size * 0.62)}px`,
-            fontWeight: 900,
-            letterSpacing: '-0.045em',
+            fontWeight: 700,
+            letterSpacing: '-0.035em',
             lineHeight: 1,
             color: textColor,
           }}
         >
-          <span style={{ color: 'var(--primary)' }}>Farm</span>Work.
+          <span style={{ color: accentColor }}>Farm</span>Work.
         </span>
       )}
     </span>

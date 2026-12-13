@@ -1,152 +1,61 @@
 ---
 /**
- * CoreProblemStats — Animated stat blocks that communicate the agricultural
- * ecosystem's broken state through stark, large numbers.
- * Numbers are immediately scannable and need no explanation.
- * Pure CSS animations.
+ * Core-problem stats — large numerals that count up when scrolled into view.
  */
+const stats = [
+  { count: 140, suffix: 'M+', label: 'Farm workers with no digital identity, no income proof, no financial access.' },
+  { count: 0, suffix: '', label: 'Shared systems connecting farmers, workers, machines, and input sellers.', hl: true },
+  { count: 100, suffix: '%', label: 'Coordination still runs on word of mouth and guesswork.' },
+  { count: 0, prefix: '₹', suffix: '', label: 'Documented earnings per worker — no income proof, no financial identity.', hl: true },
+];
 ---
 
 <div class="cps-grid">
-
-  <div class="cps-card cps-card-1">
-    <div class="cps-number-wrap">
-      <span class="cps-number">140M<span class="cps-plus">+</span></span>
+  {stats.map((s, i) => (
+    <div class="cps-item" data-reveal style={`--d:${i * 110}ms`}>
+      <span class={`cps-number${s.hl ? ' hl' : ''}`} data-count={s.count} data-prefix={s.prefix ?? ''} data-suffix={s.suffix}>
+        {(s.prefix ?? '') + s.count + s.suffix}
+      </span>
+      <p class="cps-label">{s.label}</p>
     </div>
-    <p class="cps-label">Farm workers with no digital identity, no income proof, no financial access.</p>
-    <div class="cps-accent-line"></div>
-  </div>
-
-  <div class="cps-card cps-card-2">
-    <div class="cps-number-wrap">
-      <span class="cps-number cps-zero">0</span>
-    </div>
-    <p class="cps-label">Shared systems connecting farmers, workers, machines, and input sellers.</p>
-    <div class="cps-accent-line"></div>
-  </div>
-
-  <div class="cps-card cps-card-3">
-    <div class="cps-number-wrap">
-      <span class="cps-number">100<span class="cps-pct">%</span></span>
-    </div>
-    <p class="cps-label">Coordination still runs on word of mouth and guesswork.</p>
-    <div class="cps-accent-line"></div>
-  </div>
-
-  <div class="cps-card cps-card-4">
-    <div class="cps-number-wrap">
-      <span class="cps-number cps-zero">₹0</span>
-    </div>
-    <p class="cps-label">Documented earnings per worker — no income proof, no financial identity.</p>
-    <div class="cps-accent-line"></div>
-  </div>
-
+  ))}
 </div>
 
 <style>
   .cps-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1.5rem;
-    margin: 1rem 0 0;
+    border-top: 1px solid rgba(247, 244, 237, 0.18);
+    border-bottom: 1px solid rgba(247, 244, 237, 0.18);
   }
-
-  .cps-card {
-    position: relative;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 20px;
-    padding: 2.5rem 2rem;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(24px);
-    animation: cpsIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    transition: border-color 0.3s ease, background 0.3s ease;
+  .cps-item {
+    padding: 2.25rem 1.75rem 2.5rem;
+    border-left: 1px solid rgba(247, 244, 237, 0.12);
   }
-
-  .cps-card:hover {
-    border-color: rgba(163, 230, 53, 0.2);
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .cps-card-1 { animation-delay: 0.1s; }
-  .cps-card-2 { animation-delay: 0.25s; }
-  .cps-card-3 { animation-delay: 0.4s; }
-  .cps-card-4 { animation-delay: 0.55s; }
-
-  @keyframes cpsIn {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .cps-number-wrap {
-    margin-bottom: 1.25rem;
-  }
-
+  .cps-item:first-child { border-left: 0; padding-left: 0; }
   .cps-number {
-    font-family: var(--font-heading, 'Outfit', sans-serif);
-    font-size: clamp(3rem, 5vw, 4.5rem);
-    font-weight: 900;
+    display: block;
+    font-family: var(--font-heading);
+    font-variation-settings: 'SOFT' 50, 'opsz' 144;
+    font-size: clamp(3.25rem, 6vw, 5.5rem);
+    font-weight: 400;
     line-height: 1;
     letter-spacing: -0.04em;
-    color: #ffffff;
-    display: inline-block;
+    color: var(--cream);
+    margin-bottom: 1.25rem;
+    font-variant-numeric: tabular-nums;
   }
+  .cps-number.hl { color: var(--wheat); font-style: italic; }
+  .cps-label { font-size: 0.98rem; color: rgba(247, 244, 237, 0.62); line-height: 1.55; max-width: 22em; }
 
-  .cps-zero {
-    color: #A3E635;
-  }
-
-  .cps-plus, .cps-pct {
-    font-size: 0.5em;
-    color: rgba(255, 255, 255, 0.35);
-    font-weight: 800;
-    vertical-align: super;
-    margin-left: 2px;
-  }
-
-  .cps-label {
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.55);
-    line-height: 1.55;
-    margin: 0;
-  }
-
-  /* Accent line at bottom */
-  .cps-accent-line {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(to right, #A3E635, transparent);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  .cps-card:hover .cps-accent-line {
-    opacity: 1;
-  }
-
-  /* ── Responsive ── */
   @media (max-width: 1024px) {
-    .cps-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    .cps-grid { grid-template-columns: repeat(2, 1fr); }
+    .cps-item:nth-child(3) { border-left: 0; padding-left: 0; }
+    .cps-item:nth-child(n + 3) { border-top: 1px solid rgba(247, 244, 237, 0.12); }
   }
-
-  @media (max-width: 640px) {
-    .cps-grid {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-    .cps-card {
-      padding: 2rem 1.5rem;
-    }
-    .cps-number {
-      font-size: 3rem;
-    }
+  @media (max-width: 600px) {
+    .cps-grid { grid-template-columns: 1fr; }
+    .cps-item { border-left: 0; padding: 1.75rem 0; }
+    .cps-item + .cps-item { border-top: 1px solid rgba(247, 244, 237, 0.12); }
   }
 </style>

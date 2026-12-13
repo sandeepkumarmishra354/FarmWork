@@ -1,0 +1,33 @@
+---
+/** Sprout — a seedling that draws itself out of the soil when scrolled into view. */
+export interface Props { class?: string; size?: number }
+const { class: className = '', size = 88 } = Astro.props;
+---
+
+<svg class={`sprout ${className}`} data-observe width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+  <path class="soil" d="M14 88 C30 84 70 84 86 88" />
+  <path class="stem" pathLength="1" d="M50 87 C50 72 49 60 50 46" />
+  <path class="leaf l1" pathLength="1" d="M50 60 C42 60 30 56 24 44 C36 42 46 48 50 60 Z" />
+  <path class="leaf l2" pathLength="1" d="M50 50 C56 42 68 34 80 34 C78 46 66 54 50 50 Z" />
+  <circle class="bud" cx="50" cy="44" r="3" />
+</svg>
+
+<style>
+  .sprout { overflow: visible; }
+  .sprout path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .soil { stroke: var(--soil); stroke-width: 3; }
+  .stem, .leaf { stroke: var(--leaf); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .leaf { fill: rgba(47, 107, 51, 0); transition: fill 0.8s ease 1.6s; }
+  .bud { fill: var(--wheat); transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform 0.6s cubic-bezier(0.34, 1.6, 0.5, 1) 1.7s; }
+  .sprout.is-in .stem { animation: draw 0.9s var(--ease-out) forwards; }
+  .sprout.is-in .l1 { animation: draw 0.9s var(--ease-out) 0.6s forwards; }
+  .sprout.is-in .l2 { animation: draw 0.9s var(--ease-out) 0.9s forwards; }
+  .sprout.is-in .leaf { fill: rgba(47, 107, 51, 0.18); }
+  .sprout.is-in .bud { transform: scale(1); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  :global(html:not(.js)) .sprout .stem, :global(html:not(.js)) .sprout .leaf { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .stem, .leaf { stroke-dashoffset: 0 !important; animation: none !important; }
+    .bud { transform: none; }
+  }
+</style>
