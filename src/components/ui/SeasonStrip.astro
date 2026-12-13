@@ -3,31 +3,23 @@
  * SeasonStrip — India's three cropping seasons on a June→May timeline.
  * The current month and season are marked client-side.
  */
-const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'];
+import { langFromUrl } from '../../i18n';
+import { ui } from '../../i18n/ui';
+
+const t = ui(langFromUrl(Astro.url)).season;
+const months = t.months;
 const seasons = [
-  {
-    key: 'kharif', en: 'Kharif', hi: 'खरीफ', span: 'Jun – Oct', note: 'Sown with the monsoon',
-    start: 0, len: 5, months: [6, 7, 8, 9, 10],
-    crops: [['Paddy', 'धान'], ['Cotton', 'कपास'], ['Soybean', 'सोयाबीन']],
-  },
-  {
-    key: 'rabi', en: 'Rabi', hi: 'रबी', span: 'Oct – Mar', note: 'Winter crops',
-    start: 5, len: 5, months: [11, 12, 1, 2, 3],
-    crops: [['Wheat', 'गेहूँ'], ['Mustard', 'सरसों'], ['Gram', 'चना']],
-  },
-  {
-    key: 'zaid', en: 'Zaid', hi: 'ज़ायद', span: 'Mar – Jun', note: 'Short summer crops',
-    start: 10, len: 2, months: [4, 5],
-    crops: [['Watermelon', 'तरबूज़'], ['Cucumber', 'खीरा'], ['Moong', 'मूँग']],
-  },
+  { key: 'kharif', ...t.kharif, start: 0, len: 5, months: [6, 7, 8, 9, 10] },
+  { key: 'rabi', ...t.rabi, start: 5, len: 5, months: [11, 12, 1, 2, 3] },
+  { key: 'zaid', ...t.zaid, start: 10, len: 2, months: [4, 5] },
 ];
 ---
 
 <section class="seasons on-dark" data-observe>
   <div class="container">
     <div class="ss-head">
-      <p class="ss-title">Every season, <em>on time.</em> <span class="hi">हर मौसम, समय पर</span></p>
-      <p class="ss-sub">Book labour, machinery and inputs for every stage of the crop cycle.</p>
+      <p class="ss-title">{t.title[0]}<em>{t.title[1]}</em></p>
+      <p class="ss-sub">{t.sub}</p>
     </div>
 
     <div class="ss-timeline" aria-hidden="true">
@@ -35,7 +27,7 @@ const seasons = [
         {seasons.map((s, i) => (
           <span class={`ss-bar b-${s.key}`} style={`--s:${s.start};--l:${s.len};--i:${i}`}></span>
         ))}
-        <span class="ss-now" data-ss-now><span>Now</span></span>
+        <span class="ss-now" data-ss-now><span>{t.now}</span></span>
       </div>
       <div class="ss-months">
         {months.map((m) => <span>{m}</span>)}
@@ -45,10 +37,10 @@ const seasons = [
     <div class="ss-cols">
       {seasons.map((s) => (
         <div class={`ss-col c-${s.key}`} data-season={s.key} data-months={s.months.join(',')}>
-          <p class="ss-name">{s.en} <span class="hi">{s.hi}</span><span class="ss-tag">In season</span></p>
+          <p class="ss-name">{s.name}<span class="ss-tag">{t.inSeason}</span></p>
           <p class="ss-span">{s.span} · {s.note}</p>
           <ul>
-            {s.crops.map(([en, hi]) => <li>{en} <span class="hi">{hi}</span></li>)}
+            {s.crops.map((c) => <li>{c}</li>)}
           </ul>
         </div>
       ))}

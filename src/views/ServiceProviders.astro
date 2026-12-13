@@ -1,0 +1,112 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getPath } from '../utils/paths';
+import AppBand from '../components/ui/AppBand.astro';
+import ProviderScene from '../components/ui/ProviderScene.astro';
+import { langFromUrl } from '../i18n';
+import { PROVIDERS } from '../i18n/pages/providers';
+
+const t = PROVIDERS[langFromUrl(Astro.url)];
+const meta = [
+  { id: 'labour-agents', img: '/media/img-7.jpeg' },
+  { id: 'mechanisation-agents', img: '/media/mechanization.jpeg' },
+  { id: 'input-shops', img: '/media/input-partner.png' },
+];
+const providers = t.providers.map((p, i) => ({ ...p, ...meta[i] }));
+---
+
+<Layout title={t.meta.title} description={t.meta.description} canonicalPath="/service-providers" pageType="WebPage" keywords={t.meta.keywords}>
+  <section class="pg-hero">
+    <div class="container pg-hero-grid">
+      <div>
+        <p class="eyebrow fade-up">{t.hero.eyebrow}</p>
+        <h1 class="display fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
+        <p class="lede fade-up delay-2">{t.hero.lede}</p>
+        <nav class="sp-jump fade-up delay-3" aria-label={t.hero.jumpAria}>
+          {providers.map((p) => <a href={`#${p.id}`}>{p.title}</a>)}
+        </nav>
+      </div>
+      <div class="arch pg-arch fade-up delay-2">
+        <ProviderScene />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight bg-paper-2">
+    <div class="container">
+      <div class="jobs">
+        {t.jobs.map(([title, d], i) => (
+          <div class="job" data-reveal style={`--d:${i * 90}ms`}>
+            <span class="ledger-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{title}</h3>
+            <p>{d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {providers.map((p, i) => (
+    <section class={`section prov${i % 2 ? ' flip' : ''}`} id={p.id}>
+      <div class="container prov-grid">
+        <figure class="prov-media" data-reveal="wipe">
+          <img src={getPath(p.img)} alt={p.alt} loading="lazy" />
+        </figure>
+        <div class="prov-copy" data-reveal style="--d:120ms">
+          <p class="eyebrow">{p.eyebrow}</p>
+          <h2 class="h-lg">{p.title}</h2>
+          <p class="prov-text">{p.text}</p>
+          <ul class="leaf-list">
+            {p.points.map((pt) => <li>{pt}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <AppBand title={t.band.title} text={t.band.text} />
+</Layout>
+
+<style>
+  .sp-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+  .sp-jump a {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .sp-jump a:hover { background: var(--forest); border-color: var(--forest); color: var(--cream); }
+
+  .jobs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
+  .job { padding: 1.75rem 1.5rem 1.5rem 0; }
+  .job + .job { padding-left: 1.5rem; border-left: 1px solid var(--rule); }
+  .job h3 { font-size: 1.45rem; font-weight: 560; margin: 0.5rem 0; }
+  .job p { color: var(--ink-2); font-size: 0.98rem; line-height: 1.5; }
+
+  .prov + .prov { padding-top: 0; }
+  .prov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .prov.flip .prov-media { order: 2; }
+  .prov-media { margin: 0; aspect-ratio: 5 / 4; border-radius: 999px 999px 16px 16px; overflow: hidden; background: var(--paper-3); }
+  .prov.flip .prov-media { border-radius: 16px; }
+  .prov-media img { width: 100%; height: 100%; object-fit: cover; }
+  .prov-copy .h-lg { margin-bottom: 1rem; }
+  .prov-copy .hi { letter-spacing: 0; text-transform: none; }
+  .prov-text { font-size: 1.15rem; color: var(--ink-2); line-height: 1.6; margin-bottom: 1.5rem; }
+
+  @media (max-width: 960px) {
+    .jobs { grid-template-columns: 1fr 1fr; }
+    .job:nth-child(3) { padding-left: 0; border-left: 0; }
+    .job:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  }
+  @media (max-width: 860px) {
+    .prov-grid { grid-template-columns: 1fr; }
+    .prov.flip .prov-media { order: 0; }
+  }
+  @media (max-width: 560px) {
+    .jobs { grid-template-columns: 1fr; }
+    .job, .job + .job { padding: 1.25rem 0; border-left: 0; }
+    .job + .job { border-top: 1px solid var(--rule); }
+  }
+</style>

@@ -1,0 +1,149 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getPath } from '../utils/paths';
+import EcosystemDiagram from '../components/ui/EcosystemDiagram.astro';
+import Sprout from '../components/ui/Sprout.astro';
+import { langFromUrl } from '../i18n';
+import { ABOUT } from '../i18n/pages/about';
+
+const t = ABOUT[langFromUrl(Astro.url)];
+---
+
+<Layout title={t.meta.title} description={t.meta.description} canonicalPath="/about" pageType="AboutPage" keywords={t.meta.keywords}>
+
+  <!-- ── HERO ─────────────────────────────────────────────── -->
+  <section class="ab-hero">
+    <div class="container ab-hero-grid">
+      <div>
+        <p class="eyebrow fade-up">{t.hero.eyebrow}</p>
+        <h1 class="display ab-title fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
+        <p class="lede fade-up delay-2">{t.hero.lede}</p>
+      </div>
+
+      <div class="ab-media fade-up delay-2">
+        <div class="arch ab-arch">
+          <img src={getPath("/media/img-6.jpeg")} alt={t.hero.alt} />
+        </div>
+        <div class="ab-note">
+          <span class="ab-note-hi">{t.hero.noteK}</span>
+          <p>{t.hero.note}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── THE CORE ISSUE ───────────────────────────────────── -->
+  <section class="section bg-forest on-dark core">
+    <div class="core-furrows" aria-hidden="true"></div>
+    <div class="container core-inner">
+      <p class="eyebrow" data-reveal>{t.core.eyebrow}</p>
+      <h2 class="h-xl core-headline" data-reveal style="--d:100ms">{t.core.h2[0]}<br /><em>{t.core.h2[1]}</em></h2>
+
+      <EcosystemDiagram />
+
+      <div class="core-closing">
+        <p class="core-closing-line" data-reveal>
+          {t.core.line1}<br />
+          <span>{t.core.line2}</span>
+        </p>
+        <p class="core-closing-answer" data-reveal style="--d:150ms">{t.core.answer}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WHAT WE BUILD ────────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div data-reveal>
+          <p class="eyebrow">{t.build.eyebrow}</p>
+          <h2 class="h-xl">{t.build.h2[0]}<em class="italic-accent">{t.build.h2[1]}</em></h2>
+        </div>
+        <div class="build-aside" data-reveal style="--d:120ms">
+          <Sprout size={72} />
+          <p class="lede">{t.build.aside}</p>
+        </div>
+      </div>
+
+      <div class="ledger">
+        {t.build.items.map(([title, d], i) => (
+          <div class="ledger-row" data-reveal style={`--d:${i * 70}ms`}>
+            <span class="ledger-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{title}</h3>
+            <p>{d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .ab-hero { padding: clamp(8rem, 13vw, 10rem) 0 clamp(4rem, 7vw, 6rem); }
+  .ab-hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: end;
+  }
+  .ab-title { font-size: clamp(2.6rem, 6vw, 5.25rem); margin-bottom: 1.5rem; }
+  .ab-media { position: relative; }
+  .ab-arch { aspect-ratio: 4 / 5; }
+  .ab-note {
+    position: relative;
+    margin: -3.5rem 1.25rem 0 -2.5rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: center;
+    box-shadow: 0 18px 40px -24px rgba(10, 29, 23, 0.4);
+  }
+  .ab-note-hi { font-family: var(--font-heading); font-weight: 600; font-size: 2.2rem; line-height: 1.1; color: var(--leaf); }
+  .ab-note p { font-size: 0.9rem; line-height: 1.45; color: var(--ink-2); }
+  .ab-note strong { color: var(--ink); }
+
+  .core { overflow: hidden; }
+  .core-furrows {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(115deg, transparent 0 46px, rgba(217, 164, 64, 0.05) 46px 48px),
+      radial-gradient(ellipse at 85% 0%, rgba(78, 138, 58, 0.18), transparent 60%);
+    pointer-events: none;
+  }
+  .core-inner { position: relative; }
+  .core-headline { max-width: 14em; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .core-headline em { color: var(--wheat); font-weight: 400; }
+  .core-closing {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    max-width: 1000px;
+  }
+  .core-closing-line,
+  .core-closing-answer {
+    font-family: var(--font-heading);
+    font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  .core-closing-line { color: var(--cream); }
+  .core-closing-line span { color: rgba(247, 244, 237, 0.45); }
+  .core-closing-answer { color: var(--wheat); font-style: italic; }
+
+  .build-aside { display: flex; gap: 1.25rem; align-items: flex-end; justify-self: end; }
+
+  @media (max-width: 900px) {
+    .ab-hero-grid { grid-template-columns: 1fr; }
+    .ab-media { max-width: 420px; }
+    .ab-note { margin: -3rem 0.75rem 0 0.75rem; }
+    .core-closing { grid-template-columns: 1fr; gap: 1.25rem; }
+    .build-aside { justify-self: start; }
+  }
+</style>

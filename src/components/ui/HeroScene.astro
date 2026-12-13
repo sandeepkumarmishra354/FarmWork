@@ -1,4 +1,6 @@
 ---
+import { langFromUrl } from '../../i18n';
+import { ui } from '../../i18n/ui';
 /**
  * HeroScene — animated sunrise over a field in perspective, drawn in SVG.
  * Replaces the hero video: a few KB instead of ~3 MB.
@@ -49,7 +51,7 @@ const wheat = [
 ];
 ---
 
-<svg class="hero-scene" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: sunrise over crop fields with a tractor at work">
+<svg class="hero-scene" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={ui(langFromUrl(Astro.url)).hero.aria}>
   <defs>
     <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#E7CF97" />

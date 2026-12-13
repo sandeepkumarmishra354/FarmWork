@@ -6,6 +6,10 @@
  */
 import QRCode from 'qrcode';
 import { PLAY_STORE_URL, APP_STATUS } from '../../data/app';
+import { langFromUrl } from '../../i18n';
+import { ui } from '../../i18n/ui';
+
+const t = ui(langFromUrl(Astro.url)).play;
 
 export interface Props {
   tone?: 'light' | 'dark';
@@ -30,7 +34,7 @@ const Tag = PLAY_STORE_URL ? 'a' : 'span';
     <Tag
       class={`psc-play${PLAY_STORE_URL ? '' : ' is-pending'}`}
       {...(PLAY_STORE_URL
-        ? { href: PLAY_STORE_URL, target: '_blank', rel: 'noopener', 'aria-label': 'Get Farmwork on Google Play' }
+        ? { href: PLAY_STORE_URL, target: '_blank', rel: 'noopener', 'aria-label': t.aria }
         : { 'aria-label': 'Google Play link coming soon' })}
     >
       <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
@@ -40,8 +44,8 @@ const Tag = PLAY_STORE_URL ? 'a' : 'span';
         <path fill="#EA4335" d="M13.8 12 17.1 8.7 4.8 1.8c-.4-.2-.9-.2-1.2 0L13.8 12Z" />
       </svg>
       <span class="psc-text">
-        <span class="psc-small">{PLAY_STORE_URL ? 'Get it on' : 'Link coming soon'}</span>
-        <span class="psc-big">Google Play</span>
+        <span class="psc-small">{t.small}</span>
+        <span class="psc-big">{t.big}</span>
       </span>
     </Tag>
     {APP_STATUS.iosNote && <span class="psc-ios">{APP_STATUS.iosNote}</span>}
@@ -50,7 +54,7 @@ const Tag = PLAY_STORE_URL ? 'a' : 'span';
   {showQr && qrSvg && (
     <div class="psc-qr">
       <div class="psc-qr-code" set:html={qrSvg} />
-      <p>Scan with your phone camera to download</p>
+      <p>{t.scan}</p>
     </div>
   )}
 </div>

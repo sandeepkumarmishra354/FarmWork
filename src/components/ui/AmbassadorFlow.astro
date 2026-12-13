@@ -4,12 +4,10 @@
  * seed (Join) → sprout (Build) → plant (Earn) → tree (Scale).
  * Each stage grows in sequence when the row scrolls into view.
  */
-const steps = [
-  { title: 'Join', hi: 'बीज', desc: 'Sign up as a Village Ambassador' },
-  { title: 'Build', hi: 'अंकुर', desc: 'Onboard farmers & retailers locally' },
-  { title: 'Earn', hi: 'पौधा', desc: 'Revenue from community activity' },
-  { title: 'Scale', hi: 'पेड़', desc: 'Grow impact across your district' },
-];
+import { langFromUrl } from '../../i18n';
+import { ui } from '../../i18n/ui';
+
+const steps = ui(langFromUrl(Astro.url)).amb.map(([stage, title, desc]) => ({ stage, title, desc }));
 ---
 
 <div class="amb" data-observe>
@@ -58,7 +56,7 @@ const steps = [
             </g>
           )}
         </svg>
-        <p class="amb-k"><span class="amb-n">0{i + 1}</span><span class="hi">{s.hi}</span></p>
+        <p class="amb-k"><span class="amb-n">0{i + 1}</span><span class="amb-stage">{s.stage}</span></p>
         <h4>{s.title}</h4>
         <p class="amb-desc">{s.desc}</p>
       </li>

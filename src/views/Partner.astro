@@ -1,0 +1,268 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getPath } from "../utils/paths";
+import AmbassadorFlow from "../components/ui/AmbassadorFlow.astro";
+import { langFromUrl, href } from "../i18n";
+import { PARTNER } from "../i18n/pages/partner";
+import { PARTNER_EMAIL } from "../data/contact";
+
+const lang = langFromUrl(Astro.url);
+const t = PARTNER[lang];
+const contact = href(lang, "/contact");
+---
+
+<Layout title={t.meta.title} description={t.meta.description} canonicalPath="/partner-with-us" pageType="CollectionPage" keywords={t.meta.keywords}>
+
+  <!-- ── HERO ─────────────────────────────────────────────── -->
+  <section class="pw-hero">
+    <div class="container">
+      <div class="pw-hero-grid">
+        <div>
+          <p class="eyebrow fade-up">{t.hero.eyebrow}</p>
+          <h1 class="display fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
+        </div>
+        <p class="lede fade-up delay-2">{t.hero.lede}</p>
+      </div>
+    </div>
+    <div class="container">
+      <figure class="pw-banner" data-reveal="wipe">
+        <img src={getPath("/media/img-4.jpeg")} alt={t.hero.alt} />
+        <figcaption>{t.hero.caption}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ── TABBED HUB ───────────────────────────────────────── -->
+  <section class="section pw-hub">
+    <div class="container">
+      <div class="tab-nav" role="tablist">
+        {["tab-ecosystem", "tab-ambassadors", "tab-students"].map((id, i) => (
+          <button class={`tab-btn${i === 0 ? " active" : ""}`} role="tab" aria-selected={i === 0 ? "true" : "false"} data-target={id}><span class="n">0{i + 1}</span>{t.tabs[i]}</button>
+        ))}
+      </div>
+
+      <!-- TAB 1 -->
+      <div class="tab-pane active" id="tab-ecosystem" role="tabpanel">
+        <div class="partner-grid">
+          {t.partners.map(([title, d], i) => (
+            <article class="partner-cell" data-reveal style={`--d:${(i % 3) * 90}ms`}>
+              <span class="ledger-num">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{title}</h3>
+              <p>{d}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div class="tab-pane" id="tab-ambassadors" role="tabpanel">
+        <div class="pane-head">
+          <p class="eyebrow">{t.amb.eyebrow}</p>
+          <h2 class="h-lg">{t.amb.h2[0]}<em class="italic-accent">{t.amb.h2[1]}</em></h2>
+          <p class="lede">{t.amb.lede}</p>
+        </div>
+        <AmbassadorFlow />
+      </div>
+
+      <!-- TAB 3 -->
+      <div class="tab-pane" id="tab-students" role="tabpanel">
+        <div class="pane-head">
+          <p class="eyebrow">{t.stu.eyebrow}</p>
+          <h2 class="h-lg">{t.stu.h2[0]}<em class="italic-accent">{t.stu.h2[1]}</em></h2>
+          <p class="lede">{t.stu.lede}</p>
+        </div>
+
+        <div class="stats-split">
+          <div class="stat-card">
+            <span class="stat-big" data-count={t.stu.stat.count} data-suffix={t.stu.stat.suffix}>{t.stu.stat.count}{t.stu.stat.suffix}</span>
+            <p>{t.stu.statText}</p>
+          </div>
+          <div class="stat-card dark">
+            <span class="stat-big">{t.stu.sramK}</span>
+            <p><strong>{t.stu.sramStrong}</strong>{t.stu.sramRest}</p>
+          </div>
+        </div>
+
+        <div class="ledger tracks">
+          {t.stu.tracks.map(([title, d], i) => (
+            <div class="ledger-row">
+              <span class="ledger-num">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{title}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ──────────────────────────────────────────────── -->
+  <section class="section bg-forest on-dark pw-cta">
+    <div class="container">
+      <p class="eyebrow" data-reveal>{t.cta.eyebrow}</p>
+      <h2 class="display" data-reveal style="--d:100ms">{t.cta.h2[0]}<br /><em>{t.cta.h2[1]}</em></h2>
+      <div class="cta-buttons" data-reveal style="--d:200ms">
+        <a href={`${contact}?role=partner`} class="btn btn-wheat">
+          {t.cta.partner}
+          <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+        </a>
+        <a href={`${contact}?role=ambassador`} class="btn btn-ghost">{t.cta.ambassador}</a>
+      </div>
+      <p class="pw-mail" data-reveal style="--d:260ms">{t.cta.write} <a href={`mailto:${PARTNER_EMAIL}`}>{PARTNER_EMAIL}</a></p>
+    </div>
+  </section>
+
+  <script>
+    const tabs = document.querySelectorAll<HTMLButtonElement>('.tab-btn');
+    const panes = document.querySelectorAll<HTMLElement>('.tab-pane');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+        panes.forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        const id = tab.dataset.target;
+        if (id) document.getElementById(id)?.classList.add('active');
+      });
+    });
+  </script>
+</Layout>
+
+<style>
+  .pw-mail { margin-top: 1.75rem; color: rgba(247, 244, 237, 0.7); }
+  .pw-mail a { color: var(--cream); border-bottom: 1px solid rgba(247, 244, 237, 0.35); }
+  .pw-mail a:hover { color: var(--wheat); border-color: var(--wheat); }
+  .pw-hero { padding-top: clamp(8rem, 13vw, 10rem); }
+  .pw-hero-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 2rem 4rem;
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .pw-banner {
+    position: relative;
+    margin: 0;
+    height: clamp(260px, 38vw, 520px);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--paper-3);
+  }
+  .pw-banner img { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+  .pw-banner figcaption {
+    position: absolute; left: 1.25rem; bottom: 1.25rem;
+    background: rgba(244, 239, 228, 0.94);
+    font-family: var(--font-heading); font-style: italic;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    padding: 0.55rem 0.9rem; border-radius: 8px;
+    max-width: calc(100% - 2.5rem);
+  }
+
+  .tab-nav {
+    display: flex;
+    gap: 2.25rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-btn {
+    position: relative;
+    flex-shrink: 0;
+    background: none;
+    border: 0;
+    padding: 1rem 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink-3);
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    transition: color 0.25s ease;
+  }
+  .tab-btn .n { font-style: italic; font-size: 0.8rem; color: var(--soil); }
+  .tab-btn::after {
+    content: '';
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: var(--leaf);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--ink); }
+  .tab-btn.active::after { transform: scaleX(1); }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; animation: paneIn 0.6s var(--ease-out); }
+  @keyframes paneIn { from { opacity: 0; transform: translateY(14px); } }
+
+  .partner-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 2px solid var(--ink);
+  }
+  .partner-cell {
+    padding: 2rem 2rem 2.25rem 0;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+    transition: background 0.3s ease;
+  }
+  .partner-cell:not(:nth-child(3n + 1)) { padding-left: 2rem; border-left: 1px solid var(--rule); }
+  .partner-cell h3 { font-size: 1.45rem; font-weight: 560; margin: 0.6rem 0 0.6rem; line-height: 1.15; }
+  .partner-cell p { color: var(--ink-2); font-size: 0.98rem; line-height: 1.55; }
+  .partner-cell::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: var(--wheat); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .partner-cell:hover::after { transform: scaleX(1); }
+
+  .pane-head { max-width: 700px; margin-bottom: 2.5rem; }
+  .pane-head .h-lg { margin-bottom: 1rem; }
+
+  .stats-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2.5rem; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 2.25rem;
+  }
+  .stat-card.dark { background: var(--forest); color: rgba(247, 244, 237, 0.7); border-color: var(--forest); }
+  .stat-card.dark strong { color: var(--wheat); font-weight: 600; }
+  .stat-big {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: clamp(3.25rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--leaf);
+    margin-bottom: 1rem;
+  }
+  .stat-card.dark .stat-big { color: var(--cream); }
+  .stat-big .hi { font-size: 0.5em; color: var(--wheat); letter-spacing: 0; }
+  .stat-card p { line-height: 1.55; }
+
+  .pw-cta .display { font-size: clamp(2.4rem, 5.6vw, 5rem); max-width: 14em; margin-bottom: 2.5rem; }
+  .pw-cta .display em { color: var(--wheat); font-weight: 400; }
+  .cta-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+  @media (max-width: 1024px) {
+    .partner-grid { grid-template-columns: 1fr 1fr; }
+    .partner-cell:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
+    .partner-cell:nth-child(even) { padding-left: 2rem; border-left: 1px solid var(--rule); }
+  }
+  @media (max-width: 800px) {
+    .pw-hero-grid { grid-template-columns: 1fr; }
+    .stats-split { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .partner-grid { grid-template-columns: 1fr; }
+    .partner-cell:nth-child(even) { padding-left: 0; border-left: 0; }
+    .partner-cell { padding: 1.5rem 0; }
+    .tab-nav { gap: 1.5rem; }
+  }
+</style>

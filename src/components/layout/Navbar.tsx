@@ -1,35 +1,48 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { getPath } from '../../utils/paths';
+import { useState, useEffect, useRef } from 'react';
+import { Menu, X, ArrowRight, ArrowUpRight, Languages, Check } from 'lucide-react';
 import Logo from '../ui/Logo';
 
-const navItems = [
-  { href: '/',                  label: 'Home',              short: 'Home',              hi: 'होम',          desktop: false },
-  { href: '/farmers',           label: 'For Farmers',       short: 'Farmers',           hi: 'किसान',        desktop: true  },
-  { href: '/service-providers', label: 'Service Providers', short: 'Service Providers', hi: 'सेवा प्रदाता',   desktop: true  },
-  { href: '/fpc',               label: 'FPC Dashboard',     short: 'FPCs',              hi: 'FPC',          desktop: true  },
-  { href: '/product',           label: 'The App',           short: 'App',               hi: 'ऐप',           desktop: true  },
-  { href: '/about',             label: 'Vision',            short: 'Vision',            hi: 'दृष्टि',         desktop: false },
-  { href: '/partner-with-us',   label: 'Partner With Us',   short: 'Partner',           hi: 'साझेदारी',      desktop: false },
-  { href: '/contact',           label: 'Contact',           short: 'Contact',           hi: 'संपर्क',         desktop: false },
-];
+type NavLink = { key: string; href: string; label: string; short: string; desktop: boolean };
+type LangLink = { code: string; name: string; href: string };
+type NavStrings = {
+  main: string; menu: string; openMenu: string; closeMenu: string; tagline: string;
+  homeAria: string; getInTouch: string; language: string;
+  contact: readonly string[];
+};
 
-export default function Navbar() {
+interface Props {
+  lang: string;
+  t: NavStrings;
+  links: NavLink[];
+  langs: LangLink[];
+}
+
+const trim = (p: string) => p.replace(/\/$/, '') || '/';
+
+export default function Navbar({ lang, t, links, langs }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [activePath, setActivePath] = useState('/');
+  const [langOpen, setLangOpen] = useState(false);
+  const [activePath, setActivePath] = useState('');
+  const langRef = useRef<HTMLDivElement>(null);
+
+  const home = links.find((l) => l.key === 'home')!;
+  const contact = links.find((l) => l.key === 'contact')!;
+  const current = langs.find((l) => l.code === lang)!;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    setActivePath(window.location.pathname.replace(/\/$/, '') || '/');
+    setActivePath(trim(window.location.pathname));
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : '';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setDrawerOpen(false); setLangOpen(false); }
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
@@ -37,31 +50,59 @@ export default function Navbar() {
     };
   }, [drawerOpen]);
 
-  const isActive = (href: string) => {
-    const resolved = getPath(href).replace(/\/$/, '') || '/';
-    return activePath === resolved || (href !== '/' && activePath.startsWith(resolved));
+  useEffect(() => {
+    if (!langOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [langOpen]);
+
+  const isActive = (link: NavLink) => {
+    const target = trim(link.href);
+    if (link.key === 'home') return activePath === target;
+    return activePath === target || activePath.startsWith(target + '/');
   };
 
   return (
     <>
       <header className={`fw-nav${scrolled ? ' is-scrolled' : ''}`}>
         <div className="container fw-nav-inner">
-          <a href={getPath('/')} aria-label="Farmwork home" className="fw-brand">
+          <a href={home.href} aria-label={t.homeAria} className="fw-brand">
             <Logo size={40} wordmarkSize="1.6rem" />
           </a>
 
-          <nav className="fw-links" aria-label="Main">
-            {navItems.filter((item) => item.desktop).map((item) => (
-              <a key={item.href} href={getPath(item.href)} className={`fw-link${isActive(item.href) ? ' is-active' : ''}`}>
+          <nav className="fw-links" aria-label={t.main}>
+            {links.filter((item) => item.desktop).map((item) => (
+              <a key={item.key} href={item.href} className={`fw-link${isActive(item) ? ' is-active' : ''}`}>
                 {item.short}
               </a>
             ))}
-            <a href={getPath('/contact')} className="btn fw-cta">
-              Contact <ArrowUpRight size={17} className="arr" />
+            <div className="fw-lang" ref={langRef}>
+              <button
+                className="fw-lang-btn"
+                onClick={() => setLangOpen((o) => !o)}
+                aria-haspopup="true"
+                aria-expanded={langOpen}
+                aria-label={t.language}
+              >
+                <Languages size={17} /> {current.name}
+              </button>
+              <div className={`fw-lang-menu${langOpen ? ' open' : ''}`}>
+                {langs.map((l) => (
+                  <a key={l.code} href={l.href} hrefLang={l.code} lang={l.code} className={l.code === lang ? 'on' : ''}>
+                    {l.name} {l.code === lang && <Check size={15} />}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <a href={contact.href} className="btn fw-cta">
+              {t.contact[1]} <ArrowUpRight size={17} className="arr" />
             </a>
           </nav>
 
-          <button className="fw-toggle" onClick={() => setDrawerOpen(true)} aria-label="Open menu" aria-expanded={drawerOpen}>
+          <button className="fw-toggle" onClick={() => setDrawerOpen(true)} aria-label={t.openMenu} aria-expanded={drawerOpen}>
             <Menu size={22} />
           </button>
         </div>
@@ -69,38 +110,43 @@ export default function Navbar() {
 
       <div className={`fw-backdrop${drawerOpen ? ' open' : ''}`} onClick={() => setDrawerOpen(false)} />
 
-      <div className={`fw-drawer${drawerOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu">
+      <div className={`fw-drawer${drawerOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={t.menu}>
         <div className="fw-drawer-head">
           <Logo size={34} wordmarkSize="1.35rem" />
-          <button onClick={() => setDrawerOpen(false)} aria-label="Close menu" className="fw-close">
+          <button onClick={() => setDrawerOpen(false)} aria-label={t.closeMenu} className="fw-close">
             <X size={20} />
           </button>
         </div>
 
+        <div className="fw-drawer-langs" aria-label={t.language}>
+          {langs.map((l) => (
+            <a key={l.code} href={l.href} hrefLang={l.code} lang={l.code} className={l.code === lang ? 'on' : ''}>{l.name}</a>
+          ))}
+        </div>
+
         <nav className="fw-drawer-nav">
-          {navItems.map(({ href, label, hi }, i) => {
-            const active = isActive(href);
+          {links.map((link, i) => {
+            const active = isActive(link);
             return (
               <a
-                key={href}
-                href={getPath(href)}
+                key={link.key}
+                href={link.href}
                 onClick={() => setDrawerOpen(false)}
                 className={`fw-drawer-link${active ? ' is-active' : ''}`}
                 style={{ transitionDelay: drawerOpen ? `${80 + i * 45}ms` : '0ms' }}
               >
                 <span className="num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="lbl">{label}</span>
-                <span className="hi">{hi}</span>
+                <span className="lbl">{link.label}</span>
               </a>
             );
           })}
         </nav>
 
         <div className="fw-drawer-foot">
-          <a href={getPath('/contact')} onClick={() => setDrawerOpen(false)} className="btn" style={{ width: '100%' }}>
-            Get in touch <ArrowRight size={18} className="arr" />
+          <a href={contact.href} onClick={() => setDrawerOpen(false)} className="btn" style={{ width: '100%' }}>
+            {t.getInTouch} <ArrowRight size={18} className="arr" />
           </a>
-          <p>Building India's agricultural operating system.</p>
+          <p>{t.tagline}</p>
         </div>
       </div>
 
@@ -122,7 +168,7 @@ export default function Navbar() {
         }
         .fw-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
         .fw-brand { display: flex; align-items: center; }
-        .fw-links { display: flex; align-items: center; gap: 2rem; }
+        .fw-links { display: flex; align-items: center; gap: 1.6rem; }
         .fw-link {
           position: relative;
           font-weight: 500;
@@ -186,7 +232,7 @@ export default function Navbar() {
         .fw-drawer-nav { display: flex; flex-direction: column; flex: 1; border-top: 1px solid var(--rule); }
         .fw-drawer-link {
           display: grid;
-          grid-template-columns: 2.2rem 1fr auto;
+          grid-template-columns: 2.2rem 1fr;
           align-items: baseline;
           padding: 0.85rem 0.25rem;
           border-bottom: 1px solid var(--rule);
@@ -197,9 +243,37 @@ export default function Navbar() {
         .fw-drawer.open .fw-drawer-link { opacity: 1; transform: none; }
         .fw-drawer-link .num { font-family: var(--font-heading); font-style: italic; font-size: 0.85rem; color: var(--soil); }
         .fw-drawer-link .lbl { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
-        .fw-drawer-link .hi { font-family: var(--font-hindi); font-size: 0.95rem; color: var(--ink-3); }
         .fw-drawer-link.is-active .lbl { color: var(--leaf); font-style: italic; }
         .fw-drawer-foot { padding-top: 1.5rem; }
+        .fw-lang { position: relative; }
+        .fw-lang-btn {
+          display: inline-flex; align-items: center; gap: 0.4rem;
+          background: transparent; border: 1px solid var(--rule-strong); border-radius: 999px;
+          padding: 0.45rem 0.85rem; font-size: 0.92rem; font-weight: 500; color: var(--ink); cursor: pointer;
+          transition: border-color 0.2s, background 0.2s;
+        }
+        .fw-lang-btn:hover { border-color: var(--ink); background: var(--card); }
+        .fw-lang-menu {
+          position: absolute; right: 0; top: calc(100% + 0.5rem); min-width: 170px;
+          background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+          box-shadow: 0 18px 40px -18px rgba(10, 29, 23, 0.35);
+          padding: 0.35rem; display: flex; flex-direction: column;
+          opacity: 0; transform: translateY(-6px); pointer-events: none;
+          transition: opacity 0.2s ease, transform 0.25s var(--ease-out);
+        }
+        .fw-lang-menu.open { opacity: 1; transform: none; pointer-events: auto; }
+        .fw-lang-menu a {
+          display: flex; align-items: center; justify-content: space-between;
+          padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 1rem;
+        }
+        .fw-lang-menu a:hover { background: var(--paper-2); }
+        .fw-lang-menu a.on { color: var(--leaf); font-weight: 600; }
+        .fw-drawer-langs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 1.5rem; }
+        .fw-drawer-langs a {
+          text-align: center; padding: 0.55rem 0.25rem; border: 1px solid var(--rule-strong); border-radius: 999px;
+          font-size: 0.95rem;
+        }
+        .fw-drawer-langs a.on { background: var(--forest); color: var(--cream); border-color: var(--forest); }
         .fw-drawer-foot p { text-align: center; font-size: 0.8rem; color: var(--ink-3); margin-top: 1rem; }
 
         @media (max-width: 980px) {

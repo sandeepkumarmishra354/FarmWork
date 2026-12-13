@@ -1,14 +1,21 @@
 ---
-import { getPath } from "../../utils/paths";
 import Logo from "../ui/Logo";
 import FieldScene from "../ui/FieldScene.astro";
 import PlayStoreCTA from "../ui/PlayStoreCTA.astro";
+import { langFromUrl, href } from "../../i18n";
+import { ui } from "../../i18n/ui";
+import { CONTACT_EMAIL, PARTNER_EMAIL } from "../../data/contact";
+
+const lang = langFromUrl(Astro.url);
+const t = ui(lang).footer;
+const brand = ui(lang).brand;
+const go = (p: string) => href(lang, p);
 
 const platform = [
-  { href: "/farmers", label: "For Farmers" },
-  { href: "/service-providers", label: "For Service Providers" },
-  { href: "/fpc", label: "FPC Dashboard" },
-  { href: "/product", label: "The App" },
+  { href: "/farmers", label: t.forFarmers },
+  { href: "/service-providers", label: t.forProviders },
+  { href: "/fpc", label: t.fpc },
+  { href: "/product", label: t.app },
 ];
 ---
 
@@ -19,48 +26,50 @@ const platform = [
     <div class="container">
       <div class="ff-top">
         <div class="ff-statement">
-          <p class="ff-big">From the field,<br /><em>for the field.</em></p>
-          <p class="ff-hi hi">खेत से, खेत के लिए।</p>
+          <p class="ff-big">{t.big[0]}<br /><em>{t.big[1]}</em></p>
         </div>
-        <a href={getPath("/contact")} class="btn btn-wheat ff-cta">
-          Talk to us
+        <a href={go("/contact")} class="btn btn-wheat ff-cta">
+          {t.talk}
           <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
         </a>
       </div>
 
       <div class="ff-grid">
         <div class="ff-brand">
-          <a href={getPath("/")} aria-label="Farmwork home" class="ff-logo">
+          <a href={go("/")} aria-label={ui(lang).homeAria} class="ff-logo">
             <Logo size={40} wordmarkSize="1.5rem" inverted textColor="var(--cream)" accentColor="var(--wheat)" />
           </a>
-          <p>The Operating System for India's Agriculture.</p>
-          <a href="mailto:hello@farmworkindia.com" class="ff-mail">hello@farmworkindia.com</a>
+          <p>{t.tagline}</p>
+          <div class="ff-mails">
+            <a href={`mailto:${CONTACT_EMAIL}`} class="ff-mail">{CONTACT_EMAIL}</a>
+            <a href={`mailto:${PARTNER_EMAIL}`} class="ff-mail">{PARTNER_EMAIL}</a>
+          </div>
           <div class="ff-play"><PlayStoreCTA tone="dark" showQr={false} /></div>
         </div>
 
         <div class="ff-col">
-          <h4>Platform</h4>
-          {platform.map((l) => <a href={getPath(l.href)}>{l.label}</a>)}
+          <h4>{t.platform}</h4>
+          {platform.map((l) => <a href={go(l.href)}>{l.label}</a>)}
         </div>
 
         <div class="ff-col">
-          <h4>Company</h4>
-          <a href={getPath("/about")}>Vision</a>
-          <a href={getPath("/partner-with-us")}>Partner With Us</a>
-          <a href={getPath("/partner-with-us")}>Careers</a>
-          <a href={getPath("/contact")}>Contact Us</a>
+          <h4>{t.company}</h4>
+          <a href={go("/about")}>{t.vision}</a>
+          <a href={go("/partner-with-us")}>{t.partner}</a>
+          <a href={go("/partner-with-us")}>{t.careers}</a>
+          <a href={go("/contact")}>{t.contact}</a>
         </div>
 
         <div class="ff-col">
-          <h4>Legal</h4>
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
+          <h4>{t.legal}</h4>
+          <a href="#">{t.privacy}</a>
+          <a href="#">{t.terms}</a>
         </div>
       </div>
 
       <div class="ff-bottom">
-        <span>&copy; {new Date().getFullYear()} Farmwork. All rights reserved.</span>
-        <span class="hi">किसान · सेवा प्रदाता · FPC</span>
+        <span>&copy; {new Date().getFullYear()} {brand}. {t.rights}</span>
+        <span>{t.who}</span>
       </div>
     </div>
   </div>
@@ -96,7 +105,6 @@ const platform = [
     color: var(--cream);
   }
   .ff-big em { color: var(--wheat); font-weight: 400; }
-  .ff-hi { margin-top: 1rem; font-size: 1.25rem; color: rgba(247, 244, 237, 0.55); }
 
   .ff-grid {
     display: grid;
@@ -106,6 +114,7 @@ const platform = [
   }
   .ff-brand p { margin: 1.1rem 0 0.75rem; max-width: 280px; line-height: 1.55; }
   .ff-logo { display: inline-flex; }
+  .ff-mails { display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; }
   .ff-mail { color: var(--cream); border-bottom: 1px solid rgba(247, 244, 237, 0.3); transition: border-color 0.2s, color 0.2s; }
   .ff-mail:hover { color: var(--wheat); border-color: var(--wheat); }
 

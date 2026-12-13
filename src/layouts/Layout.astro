@@ -4,6 +4,8 @@ import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer.astro';
 import SEO from '../components/seo/SEO.astro';
 import { getPath } from '../utils/paths';
+import { langFromUrl, stripLang, LANG_META, LANGS, localePath } from '../i18n';
+import { ui } from '../i18n/ui';
 
 export interface Props {
   title: string;
@@ -24,10 +26,31 @@ const {
   ogType = 'website',
   pageType = 'WebPage',
 } = Astro.props;
+
+const lang = langFromUrl(Astro.url);
+const t = ui(lang);
+const pagePath = stripLang(Astro.url);
+const NAV = [
+  ['home', '/', false], ['farmers', '/farmers', true], ['providers', '/service-providers', true], ['fpc', '/fpc', true],
+  ['app', '/product', true], ['about', '/about', false], ['partner', '/partner-with-us', false], ['contact', '/contact', false],
+] as const;
+const navLinks = NAV.map(([key, path, desktop]) => ({
+  key, desktop, href: getPath(localePath(lang, path)), label: t.nav[key][0], short: t.nav[key][1],
+}));
+const switcher = LANGS.map((l) => ({ code: l, name: LANG_META[l].name, href: getPath(localePath(l, pagePath)) }));
+
+// Script fonts are loaded only for the language being shown.
+const FONTS: Record<string, string> = {
+  en: '',
+  hi: 'family=Noto+Serif+Devanagari:wght@400..700&family=Mukta:wght@400;500;600;700',
+  mr: 'family=Noto+Serif+Devanagari:wght@400..700&family=Mukta:wght@400;500;600;700',
+  or: 'family=Noto+Serif+Oriya:wght@400..700&family=Noto+Sans+Oriya:wght@400..700',
+};
+const scriptFont = FONTS[lang];
 ---
 
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang={LANG_META[lang].html} class={lang === 'en' ? undefined : 'indic'}>
   <head>
     <meta charset="UTF-8" />
     <script is:inline>document.documentElement.classList.add("js")</script>
@@ -36,6 +59,7 @@ const {
     <link rel="icon" type="image/svg+xml" href={getPath("/favicon.svg")} />
     <link rel="apple-touch-icon" href={getPath("/apple-touch-icon.png")} />
     <meta name="generator" content={Astro.generator} />
+    {scriptFont && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${scriptFont}&display=swap`} />}
 
     <!-- SEO component injects: title, description, keywords, OG, Twitter, JSON-LD -->
     <SEO
@@ -46,6 +70,7 @@ const {
       ogImage={ogImage}
       ogType={ogType}
       pageType={pageType}
+      lang={lang}
     />
 
   <script defer src="https://t.boxmetrix.app/app.js" data-website-id="5d6c2219-bba2-4c60-8f53-d8238697e97e"></script>
@@ -53,7 +78,7 @@ const {
   </head>
   <body>
     <div class="layout-wrapper">
-      <Navbar client:load />
+      <Navbar client:load lang={lang} t={{ ...t.nav, homeAria: t.homeAria, getInTouch: t.getInTouch, language: t.language }} links={navLinks} langs={switcher} />
       <main>
         <slot />
       </main>

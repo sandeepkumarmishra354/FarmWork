@@ -1,0 +1,208 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getPath } from "../utils/paths";
+import { langFromUrl } from "../i18n";
+import { CONTACT, ROLES } from "../i18n/pages/contact";
+import { CONTACT_EMAIL, PARTNER_EMAIL } from "../data/contact";
+
+const t = CONTACT[langFromUrl(Astro.url)];
+const f = t.fields;
+---
+
+<Layout title={t.meta.title} description={t.meta.description} canonicalPath="/contact" pageType="ContactPage" keywords={t.meta.keywords}>
+
+  <section class="contact-page">
+    <div class="container ct-grid">
+      <div class="ct-side">
+        <p class="eyebrow fade-up">{t.eyebrow}</p>
+        <h1 class="display ct-headline fade-up delay-1">{t.h1[0]}<em class="italic-accent">{t.h1[1]}</em></h1>
+        <p class="lede fade-up delay-2">{t.lede}</p>
+
+        <div class="ct-meta fade-up delay-3">
+          <div class="ct-mail-row">
+            <span class="ct-mail-k">{t.general}</span>
+            <a href={`mailto:${CONTACT_EMAIL}`} class="ct-email">{CONTACT_EMAIL}</a>
+          </div>
+          <div class="ct-mail-row">
+            <span class="ct-mail-k">{t.partnerships}</span>
+            <a href={`mailto:${PARTNER_EMAIL}`} class="ct-email">{PARTNER_EMAIL}</a>
+          </div>
+          <span>{t.based}</span>
+        </div>
+
+        <div class="arch ct-photo fade-up delay-3">
+          <img src={getPath("/media/img-3.jpeg")} alt={t.alt} />
+        </div>
+      </div>
+
+      <div class="ct-form-card fade-up delay-2">
+        <p class="ct-label">{t.iam}</p>
+        <!-- Role Chips -->
+        <div class="ct-chips">
+          {ROLES.map((r, i) => (
+            <label class="ct-chip"><input type="radio" name="role" value={r} /><span>{t.roles[i]}</span></label>
+          ))}
+        </div>
+
+        <form class="ct-form" novalidate>
+          <div class="ct-row">
+            <div class="ct-field">
+              <input type="text" id="fname" placeholder=" " required />
+              <label for="fname">{f.first}</label>
+              <div class="ct-line"></div>
+            </div>
+            <div class="ct-field">
+              <input type="text" id="lname" placeholder=" " required />
+              <label for="lname">{f.last}</label>
+              <div class="ct-line"></div>
+            </div>
+          </div>
+
+          <div class="ct-row">
+            <div class="ct-field">
+              <input type="email" id="email" placeholder=" " required />
+              <label for="email">{f.email}</label>
+              <div class="ct-line"></div>
+            </div>
+            <div class="ct-field">
+              <input type="text" id="org" placeholder=" " />
+              <label for="org">{f.org}</label>
+              <div class="ct-line"></div>
+            </div>
+          </div>
+
+          <div class="ct-field">
+            <textarea id="message" rows="3" placeholder=" " required></textarea>
+            <label for="message">{f.message}</label>
+            <div class="ct-line"></div>
+          </div>
+
+          <button type="submit" class="btn ct-submit">
+            <span>{t.send}</span>
+            <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </section>
+  <script>
+    // Preselect a role from ?role=fpc etc.
+    const role = new URLSearchParams(location.search).get('role');
+    if (role) {
+      const el = document.querySelector<HTMLInputElement>(`.ct-chip input[value="${CSS.escape(role)}"]`);
+      if (el) el.checked = true;
+    }
+  </script>
+</Layout>
+
+<style>
+  .contact-page { padding: clamp(8rem, 13vw, 10rem) 0 clamp(4rem, 8vw, 6rem); }
+  .ct-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .ct-headline { margin-bottom: 1.25rem; }
+  .ct-meta { display: flex; flex-direction: column; gap: 0.35rem; margin: 2rem 0 2.5rem; color: var(--ink-2); font-size: 0.95rem; }
+  .ct-email {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    color: var(--ink);
+    width: fit-content;
+    border-bottom: 1.5px solid var(--wheat);
+    transition: color 0.2s;
+  }
+  .ct-email:hover { color: var(--leaf); }
+  .ct-meta { gap: 1rem; }
+  .ct-mail-row { display: flex; flex-direction: column; gap: 0.2rem; }
+  .ct-mail-k { font-size: 0.82rem; font-weight: 600; color: var(--soil); }
+  .ct-photo { aspect-ratio: 5 / 4; max-width: 420px; border-radius: 999px 999px 16px 16px; }
+
+  .ct-form-card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    box-shadow: 0 30px 60px -40px rgba(10, 29, 23, 0.35);
+    position: sticky;
+    top: 6.5rem;
+  }
+  .ct-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soil); margin-bottom: 0.85rem; }
+
+  .ct-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .ct-chip { cursor: pointer; position: relative; display: inline-flex; }
+  .ct-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .ct-chip span {
+    display: inline-flex;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: all 0.2s ease;
+  }
+  .ct-chip:hover span { border-color: var(--ink); color: var(--ink); }
+  .ct-chip input:checked + span { background: var(--forest); border-color: var(--forest); color: var(--cream); }
+  .ct-chip input:focus-visible + span { outline: 2px solid var(--clay); outline-offset: 2px; }
+
+  .ct-form { display: flex; flex-direction: column; gap: 1.5rem; }
+  .ct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .ct-field { position: relative; }
+  .ct-field input,
+  .ct-field textarea {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px solid var(--rule-strong);
+    padding: 1.4rem 0 0.6rem;
+    font-family: inherit;
+    font-size: 1.05rem;
+    color: var(--ink);
+    outline: none;
+    border-radius: 0;
+  }
+  .ct-field textarea { resize: vertical; min-height: 110px; }
+  .ct-field label {
+    position: absolute;
+    left: 0;
+    top: 1.35rem;
+    font-size: 1.02rem;
+    color: var(--ink-3);
+    pointer-events: none;
+    transform-origin: left top;
+    transition: transform 0.25s var(--ease-out), color 0.25s;
+  }
+  .ct-line {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 2px;
+    background: var(--leaf);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .ct-field textarea ~ .ct-line { bottom: 6px; }
+  .ct-field input:focus ~ label,
+  .ct-field input:not(:placeholder-shown) ~ label,
+  .ct-field textarea:focus ~ label,
+  .ct-field textarea:not(:placeholder-shown) ~ label {
+    transform: translateY(-1.1rem) scale(0.78);
+    color: var(--leaf);
+  }
+  .ct-field input:focus ~ .ct-line,
+  .ct-field textarea:focus ~ .ct-line { transform: scaleX(1); }
+
+  .ct-submit { width: 100%; padding: 1.1rem; margin-top: 0.5rem; font-size: 1.05rem; }
+
+  @media (max-width: 900px) {
+    .ct-grid { grid-template-columns: 1fr; }
+    .ct-photo { display: none; }
+    .ct-meta { margin-bottom: 0.5rem; }
+    .ct-form-card { position: static; }
+  }
+  @media (max-width: 600px) {
+    .ct-row { grid-template-columns: 1fr; }
+  }
+</style>

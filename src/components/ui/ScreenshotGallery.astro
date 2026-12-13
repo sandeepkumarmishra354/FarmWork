@@ -2,6 +2,10 @@
 /** ScreenshotGallery — horizontal, swipeable strip of app screenshots. */
 import { SCREENSHOTS } from '../../data/app';
 import { getPath } from '../../utils/paths';
+import { langFromUrl } from '../../i18n';
+import { ui } from '../../i18n/ui';
+
+const t = ui(langFromUrl(Astro.url));
 ---
 
 {SCREENSHOTS.length > 0 && (
@@ -9,8 +13,8 @@ import { getPath } from '../../utils/paths';
     <div class="sg-track">
       {SCREENSHOTS.map((s, i) => (
         <figure class="sg-item" style={`--i:${i}`}>
-          <img src={getPath(s.src)} alt={`Farmwork app screenshot: ${s.caption}`} loading="lazy" width="720" height="1280" />
-          <figcaption><span class="n">0{i + 1}</span>{s.caption}</figcaption>
+          <img src={getPath(s.src)} alt={`${t.shotAlt}: ${t.shots[i] ?? s.caption}`} loading="lazy" width="720" height="1280" />
+          <figcaption><span class="n">0{i + 1}</span>{t.shots[i] ?? s.caption}</figcaption>
         </figure>
       ))}
     </div>

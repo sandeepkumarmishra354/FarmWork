@@ -1,25 +1,25 @@
 ---
 /** AppBand — dark band promoting the Android app, with screenshots and the Play button + QR. */
 import PlayStoreCTA from './PlayStoreCTA.astro';
-import { APP_STATUS } from '../../data/app';
 import { getPath } from '../../utils/paths';
+import { langFromUrl, href } from '../../i18n';
+import { ui } from '../../i18n/ui';
 
+const lang = langFromUrl(Astro.url);
+const t = ui(lang).appBand;
 export interface Props { title?: string; text?: string }
-const {
-  title = 'Your farm, in your pocket.',
-  text = 'Book labour, machinery and inputs, track every expense, and stay connected with your community and FPC — in your language.',
-} = Astro.props;
+const { title = t.title, text = t.text } = Astro.props;
 ---
 
 <section class="app-band on-dark">
   <div class="container ab-grid">
     <div class="ab-copy">
-      <p class="eyebrow" data-reveal>{APP_STATUS.label}</p>
+      <p class="eyebrow" data-reveal>{t.label}</p>
       <h2 class="h-xl" data-reveal style="--d:80ms">{title}</h2>
-      <p class="ab-hi hi" data-reveal style="--d:120ms">अभी डाउनलोड करें — मराठी, हिंदी, English और भी भाषाओं में</p>
+      <p class="ab-hi" data-reveal style="--d:120ms">{t.langs}</p>
       <p class="ab-text" data-reveal style="--d:160ms">{text}</p>
       <div data-reveal style="--d:220ms"><PlayStoreCTA tone="dark" /></div>
-      <a href={getPath('/product')} class="ab-more" data-reveal style="--d:260ms">See the app tour →</a>
+      <a href={href(lang, '/product')} class="ab-more" data-reveal style="--d:260ms">{t.more}</a>
     </div>
     <div class="ab-shots" aria-hidden="true">
       <img class="s1" src={getPath('/media/app/book-services.jpg')} alt="" loading="lazy" />

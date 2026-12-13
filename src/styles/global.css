@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Instrument+Sans:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Instrument+Sans:wght@400;500;600;700&display=swap');
 
 /* ──────────────────────────────────────────────────────────────
    Farmwork design system — field, soil and grain.
@@ -41,7 +41,7 @@
 
   --font-body: 'Instrument Sans', system-ui, sans-serif;
   --font-heading: 'Fraunces', Georgia, serif;
-  --font-hindi: 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', serif;
+  --font-hindi: var(--font-heading);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --radius: 14px;
@@ -384,3 +384,29 @@ button { font: inherit; }
   }
   .js [data-reveal], .js [data-reveal] > img { opacity: 1; transform: none; clip-path: none; }
 }
+
+/* ── Indian-language pages (hi / mr / or) ───────────────────────
+   Script fonts are loaded per page by Layout.astro. Devanagari and Odia
+   letters join, so no negative tracking, a little more line height, and
+   upright accents instead of synthetic italics. */
+html[lang='hi-IN'], html[lang='mr-IN'] {
+  --font-heading: 'Noto Serif Devanagari', 'Fraunces', Georgia, serif;
+  --font-body: 'Mukta', 'Instrument Sans', system-ui, sans-serif;
+}
+html[lang='or-IN'] {
+  --font-heading: 'Noto Serif Oriya', 'Fraunces', Georgia, serif;
+  --font-body: 'Noto Sans Oriya', 'Instrument Sans', system-ui, sans-serif;
+}
+.indic h1, .indic h2, .indic h3, .indic h4, .indic h5, .indic h6,
+.indic .display, .indic .h-xl, .indic .h-lg {
+  letter-spacing: 0;
+  line-height: 1.32;
+}
+.indic .display { font-size: clamp(2.3rem, 5.6vw, 4.6rem); font-weight: 600; }
+.indic .h-xl { font-size: clamp(1.95rem, 3.9vw, 3.4rem); }
+.indic .h-lg { font-size: clamp(1.65rem, 2.9vw, 2.5rem); }
+.indic em, .indic .italic-accent { font-style: normal; }
+.indic .italic-accent { font-weight: 600; }
+.indic .eyebrow { letter-spacing: 0.02em; font-size: 0.9rem; }
+.indic body { line-height: 1.7; }
+.indic .fw-drawer-link.is-active .lbl, .indic .cps-number.hl { font-style: normal; }

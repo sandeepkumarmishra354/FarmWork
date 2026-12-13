@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getPath } from '../utils/paths';
+import PlayStoreCTA from '../components/ui/PlayStoreCTA.astro';
+import AppBand from '../components/ui/AppBand.astro';
+import { langFromUrl } from '../i18n';
+import { FARMERS } from '../i18n/pages/farmers';
+
+const t = FARMERS[langFromUrl(Astro.url)];
+const media = [
+  { img: '/media/mechanization.jpeg' },
+  { img: '/media/app/expenses.jpg', screen: true },
+  { img: '/media/farmers.jpeg' },
+  { img: '/media/img-5.jpeg' },
+  { img: '/media/img-7.jpeg' },
+];
+---
+
+<Layout title={t.meta.title} description={t.meta.description} canonicalPath="/farmers" pageType="WebPage" keywords={t.meta.keywords}>
+  <section class="pg-hero">
+    <div class="container pg-hero-grid">
+      <div>
+        <p class="eyebrow fade-up">{t.hero.eyebrow}</p>
+        <h1 class="display fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
+        <p class="lede fade-up delay-2">{t.hero.lede}</p>
+        <div class="fade-up delay-3" style="margin-top:2rem"><PlayStoreCTA /></div>
+      </div>
+      <div class="arch pg-arch fade-up delay-2">
+        <img src={getPath('/media/img-6.jpeg')} alt={t.hero.alt} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section rule-top">
+    <div class="container">
+      <div class="section-head">
+        <div data-reveal>
+          <p class="eyebrow">{t.list.eyebrow}</p>
+          <h2 class="h-xl">{t.list.h2[0]}<em class="italic-accent">{t.list.h2[1]}</em></h2>
+        </div>
+        <p class="lede" data-reveal style="--d:120ms">{t.list.lede}</p>
+      </div>
+
+      <div class="feat-list">
+        {t.features.map((f, i) => (
+          <article class={`feat${i % 2 ? ' flip' : ''}`}>
+            <figure class={`feat-media${media[i].screen ? ' is-screen' : ''}`} data-reveal="wipe">
+              <img src={getPath(media[i].img)} alt={f.alt} loading="lazy" />
+            </figure>
+            <div class="feat-copy" data-reveal style="--d:120ms">
+              <p class="feat-num">{String(i + 1).padStart(2, '0')}</p>
+              <h3>{f.title}</h3>
+              <p class="feat-text">{f.text}</p>
+              <ul class="leaf-list">
+                {f.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <AppBand title={t.band} />
+</Layout>
+
+<style>
+  .feat-list { display: flex; flex-direction: column; gap: clamp(3.5rem, 7vw, 6rem); }
+  .feat { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .feat.flip .feat-media { order: 2; }
+  .feat-media { margin: 0; aspect-ratio: 5 / 4; border-radius: 16px; overflow: hidden; background: var(--paper-3); }
+  .feat-media img { width: 100%; height: 100%; object-fit: cover; }
+  .feat-media.is-screen { background: #6f8f4a; display: flex; justify-content: center; }
+  .feat-media.is-screen img { width: auto; height: 100%; object-fit: contain; }
+  .feat-num { font-family: var(--font-heading); font-style: italic; color: var(--soil); font-size: 1.05rem; margin-bottom: 0.75rem; }
+  .feat-num .hi { font-style: normal; margin-left: 0.4rem; font-size: 0.95rem; }
+  .feat-copy h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 560; margin-bottom: 1rem; }
+  .feat-text { font-size: 1.15rem; color: var(--ink-2); line-height: 1.6; margin-bottom: 1.5rem; max-width: 30em; }
+  @media (max-width: 860px) {
+    .feat { grid-template-columns: 1fr; }
+    .feat.flip .feat-media { order: 0; }
+  }
+</style>
