@@ -1,0 +1,58 @@
+---
+/**
+ * GroundLine — a light strip of soil with one row of seedlings that sprout
+ * when scrolled into view and sway gently. Deliberately quiet.
+ */
+export interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+
+const W = 1440;
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const sprouts: { x: number; s: number; g: number; d: number }[] = [];
+for (let x = 18; x < W; x += 44 + rnd() * 10) {
+  sprouts.push({ x, s: 0.75 + rnd() * 0.45, g: Math.round((x / W) * 1400), d: rnd() * 3 });
+}
+---
+
+<div class={`ground-line ${className}`} data-observe aria-hidden="true">
+  <svg viewBox={`0 0 ${W} 90`} preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <symbol id="gl-sprout" overflow="visible">
+        <path d="M0 0 C0 -8 0 -14 0.5 -20" fill="none" stroke="#3F6E2A" stroke-width="2" stroke-linecap="round" />
+        <path d="M0 -9 C-6 -9 -11 -12 -13 -18 C-7 -18 -2 -15 0 -9Z" fill="#5E9441" />
+        <path d="M0.3 -13 C4 -19 9 -22 14 -22 C13 -16 8 -13 0.3 -13Z" fill="#76A84E" />
+      </symbol>
+    </defs>
+    <path class="gl-soil" d="M0 66 C240 62 480 65 720 63 C960 61 1200 65 1440 62 L1440 90 L0 90Z" />
+    <path class="gl-furrow" d="M0 76 C240 73 480 76 720 74 C960 72 1200 76 1440 73" />
+    {sprouts.map((p) => (
+      <g transform={`translate(${p.x.toFixed(1)} 66) scale(${p.s.toFixed(2)})`}>
+        <g class="gl-grow" style={`--g:${p.g}ms`}>
+          <g class="gl-sway" style={`animation-delay:-${p.d.toFixed(2)}s`}><use href="#gl-sprout" /></g>
+        </g>
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .ground-line { width: 100%; height: clamp(64px, 6.25vw, 96px); overflow: hidden; pointer-events: none; }
+  .ground-line svg { width: 100%; height: 100%; display: block; }
+  .gl-soil { fill: var(--soil); }
+  .gl-furrow { fill: none; stroke: rgba(10, 29, 23, 0.22); stroke-width: 2; stroke-dasharray: 10 8; }
+  .gl-grow {
+    transform-box: fill-box; transform-origin: 50% 100%;
+    transform: scale(0);
+    transition: transform 1s cubic-bezier(0.34, 1.5, 0.5, 1);
+    transition-delay: var(--g);
+  }
+  .ground-line.is-in .gl-grow { transform: scale(1); }
+  :global(html:not(.js)) .gl-grow { transform: none; }
+  .gl-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: glSway 3.2s ease-in-out infinite alternate; }
+  @keyframes glSway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .gl-grow { transform: none !important; transition: none !important; }
+    .gl-sway { animation: none !important; }
+  }
+</style>

@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { getPath } from '../utils/paths';
 import AppBand from '../components/ui/AppBand.astro';
 import { PLAY_STORE_URL } from '../data/app';
-import FieldScene from '../components/ui/FieldScene.astro';
+import GroundLine from '../components/ui/GroundLine.astro';
 import HeroScene from '../components/ui/HeroScene.astro';
 import SeasonStrip from '../components/ui/SeasonStrip.astro';
 import Stamp from '../components/ui/Stamp.astro';
@@ -63,7 +63,7 @@ import Sprout from '../components/ui/Sprout.astro';
       </div>
     </div>
 
-    <FieldScene class="hero-field" />
+    <GroundLine class="hero-field" />
   </section>
 
   <SeasonStrip />
@@ -189,7 +189,7 @@ import Sprout from '../components/ui/Sprout.astro';
     border-radius: 6px;
   }
   .hero-media :global(.hero-stamp) { position: absolute; left: -56px; bottom: 12%; z-index: 3; }
-  :global(.hero-field) { margin-top: -1.5rem; position: relative; z-index: 1; }
+  :global(.hero-field) { margin-top: clamp(2.5rem, 5vw, 4rem); position: relative; z-index: 1; }
 
   .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
   .prop { display: flex; flex-direction: column; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
@@ -239,7 +239,7 @@ import Sprout from '../components/ui/Sprout.astro';
     .hero-grid { grid-template-columns: 1fr; }
     .hero-media { justify-self: center; width: min(100%, 420px); }
     .hero-media :global(.hero-stamp) { left: -14px; bottom: -36px; }
-    :global(.hero-field) { margin-top: -2rem; }
+    :global(.hero-field) { margin-top: 3.5rem; }
     .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
   .prop { display: flex; flex-direction: column; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
   .prop-img { margin: 0 0 1.5rem; aspect-ratio: 4 / 4.4; border-radius: 999px 999px 16px 16px; overflow: hidden; background: var(--paper-3); }
