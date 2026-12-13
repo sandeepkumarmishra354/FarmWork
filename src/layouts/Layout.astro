@@ -15,6 +15,7 @@ export interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage' | 'ItemPage';
+  noindex?: boolean;
 }
 
 const {
@@ -25,6 +26,7 @@ const {
   ogImage,
   ogType = 'website',
   pageType = 'WebPage',
+  noindex = false,
 } = Astro.props;
 
 const lang = langFromUrl(Astro.url);
@@ -58,6 +60,8 @@ const scriptFont = FONTS[lang];
     <link rel="icon" href={getPath("/favicon.ico")} sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href={getPath("/favicon.svg")} />
     <link rel="apple-touch-icon" href={getPath("/apple-touch-icon.png")} />
+    <link rel="manifest" href={getPath("/site.webmanifest")} />
+    <link rel="sitemap" type="application/xml" href={getPath("/sitemap-index.xml")} />
     <meta name="generator" content={Astro.generator} />
     {scriptFont && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${scriptFont}&display=swap`} />}
 
@@ -71,6 +75,7 @@ const scriptFont = FONTS[lang];
       ogType={ogType}
       pageType={pageType}
       lang={lang}
+      noindex={noindex}
     />
 
   <script defer src="https://t.boxmetrix.app/app.js" data-website-id="5d6c2219-bba2-4c60-8f53-d8238697e97e"></script>

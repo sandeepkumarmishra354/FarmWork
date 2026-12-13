@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { href, langFromUrl } from '../i18n';
+import { ui } from '../i18n/ui';
+import { NOT_FOUND } from '../i18n/pages/notfound';
+
+const lang = langFromUrl(Astro.url);
+const t = NOT_FOUND[lang];
+const nav = ui(lang).nav;
+const links = [
+  [nav.farmers[0], '/farmers'], [nav.providers[0], '/service-providers'], [nav.fpc[0], '/fpc'],
+  [nav.app[0], '/product'], [nav.contact[0], '/contact'],
+] as const;
+---
+
+<Layout title={t.title} description={t.description} canonicalPath="/404" noindex>
+  <section class="nf">
+    <div class="container nf-inner">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h1 class="display">{t.h1[0]}<em class="italic-accent">{t.h1[1]}</em></h1>
+      <p class="lede">{t.text}</p>
+      <a href={href(lang, '/')} class="btn">{t.home} <span class="arr">→</span></a>
+      <ul class="nf-links">
+        {links.map(([label, p]) => <li><a href={href(lang, p)}>{label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+  {lang === 'en' && (
+    <script is:inline>
+      // The host serves this English page for every missing URL; send /hi/…, /mr/…, /or/… to their own language.
+      (function () {
+        var m = location.pathname.match(/^\/(hi|mr|or)(\/|$)/);
+        if (m && !/\/404\/?$/.test(location.pathname)) location.replace('/' + m[1] + '/404/');
+      })();
+    </script>
+  )}
+</Layout>
+
+<style>
+  .nf { padding: clamp(9rem, 18vw, 13rem) 0 clamp(5rem, 10vw, 8rem); }
+  .nf-inner { max-width: 760px; }
+  .nf .lede { margin: 1.4rem 0 2.2rem; }
+  .nf-links { list-style: none; padding: 0; margin: 2.6rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
+  .nf-links a { color: var(--forest); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+  .nf-links a:hover { text-decoration-color: currentColor; }
+</style>

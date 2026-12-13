@@ -33,11 +33,17 @@ export function stripLang(url: URL): string {
   return '/' + parts.join('/');
 }
 
-/** Language-aware path: href('hi', '/farmers') → /hi/farmers. Keeps ?query and #hash. */
+/** Adds the trailing slash the static host uses (/farmers → /farmers/), keeping ?query and #hash. */
+export function withSlash(path: string): string {
+  const m = path.match(/^([^?#]*)(.*)$/)!;
+  const p = m[1].endsWith('/') ? m[1] : m[1] + '/';
+  return p + m[2];
+}
+
+/** Language-aware path: localePath('hi', '/farmers') → /hi/farmers/. Keeps ?query and #hash. */
 export function localePath(lang: Lang, path: string): string {
-  if (lang === DEFAULT_LANG) return path;
-  if (path === '/') return `/${lang}/`;
-  return `/${lang}${path.startsWith('/') ? path : '/' + path}`;
+  const p = path.startsWith('/') ? path : '/' + path;
+  return withSlash(lang === DEFAULT_LANG ? p : `/${lang}${p}`);
 }
 
 export function href(lang: Lang, path: string): string {

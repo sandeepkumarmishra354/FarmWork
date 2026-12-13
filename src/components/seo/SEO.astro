@@ -3,7 +3,7 @@
  * SEO.astro — Comprehensive SEO meta component for Farmwork
  * Injects: title, description, keywords, OG, Twitter, JSON-LD (Organization, WebSite, WebPage, BreadcrumbList)
  */
-import { LANGS, LANG_META, localePath, type Lang } from '../../i18n';
+import { LANGS, LANG_META, localePath, withSlash, type Lang } from '../../i18n';
 import { ui } from '../../i18n/ui';
 import { CONTACT_EMAIL } from '../../data/contact';
 
@@ -16,6 +16,8 @@ export interface Props {
   ogType?: 'website' | 'article';
   pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage' | 'ItemPage';
   lang?: Lang;
+  /** Keep the page out of search results (404, legacy pages). */
+  noindex?: boolean;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   ogType = 'website',
   pageType = 'WebPage',
   lang = 'en',
+  noindex = false,
 } = Astro.props;
 
 const SITE_URL = 'https://farmworkindia.com';
@@ -36,8 +39,8 @@ const FULL_TITLE = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`
 const CANONICAL_URL = `${SITE_URL}${localePath(lang, canonicalPath)}`;
 const IN_LANGUAGE = LANG_META[lang].html;
 const ogImage = ogImageProp ?? `${SITE_URL}/og-image${lang === 'en' ? '' : '-' + lang}.png`;
-// The /features page exists only in English.
-const alternates = canonicalPath === '/features' ? [] : LANGS.map((l) => ({ hreflang: LANG_META[l].html, href: `${SITE_URL}${localePath(l, canonicalPath)}` }));
+// Language alternates only for indexable pages that exist in every language.
+const alternates = noindex ? [] : LANGS.map((l) => ({ hreflang: LANG_META[l].html, href: `${SITE_URL}${localePath(l, canonicalPath)}` }));
 
 /** ── Global keyword base — appears on every page ── */
 const BASE_KEYWORDS = [
@@ -95,7 +98,6 @@ const organizationSchema = {
     'Rural Economy', 'Farm Management', 'Agricultural Ecosystem',
     'Crop Advisory', 'Market Linkage', 'Financial Inclusion',
   ],
-  sameAs: [],
   contactPoint: {
     '@type': 'ContactPoint',
     email: CONTACT_EMAIL,
@@ -188,10 +190,10 @@ const mobileAppSchema = canonicalPath === '/product' ? {
 <meta name="description" content={description} />
 <meta name="keywords" content={ALL_KEYWORDS} />
 <meta name="author" content="Farmwork" />
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-<link rel="canonical" href={CANONICAL_URL} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'} />
+{!noindex && <link rel="canonical" href={CANONICAL_URL} />}
 {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
-{alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={`${SITE_URL}${canonicalPath}`} />}
+{alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={`${SITE_URL}${withSlash(canonicalPath)}`} />}
 
 <!-- ── Preconnect for performance ── -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
