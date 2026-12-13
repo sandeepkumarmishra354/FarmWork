@@ -4,6 +4,7 @@ import { getPath } from '../utils/paths';
 import AppBand from '../components/ui/AppBand.astro';
 import { PLAY_STORE_URL } from '../data/app';
 import FieldScene from '../components/ui/FieldScene.astro';
+import HeroScene from '../components/ui/HeroScene.astro';
 import SeasonStrip from '../components/ui/SeasonStrip.astro';
 import Stamp from '../components/ui/Stamp.astro';
 import Sprout from '../components/ui/Sprout.astro';
@@ -56,12 +57,9 @@ import Sprout from '../components/ui/Sprout.astro';
 
       <div class="hero-media fade-up delay-2">
         <div class="arch hero-arch">
-          <video autoplay loop muted playsinline preload="metadata" poster={getPath("/media/img-4.jpeg")}>
-            <source src={getPath("/media/vdo-1.mp4")} type="video/mp4" />
-          </video>
+          <HeroScene />
         </div>
         <Stamp class="hero-stamp" />
-        <p class="hero-tag">In the field</p>
       </div>
     </div>
 
