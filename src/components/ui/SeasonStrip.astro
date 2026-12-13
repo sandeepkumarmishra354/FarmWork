@@ -1,0 +1,138 @@
+---
+/**
+ * SeasonStrip — India's three cropping seasons on a June→May timeline.
+ * The current month and season are marked client-side.
+ */
+const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'];
+const seasons = [
+  {
+    key: 'kharif', en: 'Kharif', hi: 'खरीफ', span: 'Jun – Oct', note: 'Sown with the monsoon',
+    start: 0, len: 5, months: [6, 7, 8, 9, 10],
+    crops: [['Paddy', 'धान'], ['Cotton', 'कपास'], ['Soybean', 'सोयाबीन']],
+  },
+  {
+    key: 'rabi', en: 'Rabi', hi: 'रबी', span: 'Oct – Mar', note: 'Winter crops',
+    start: 5, len: 5, months: [11, 12, 1, 2, 3],
+    crops: [['Wheat', 'गेहूँ'], ['Mustard', 'सरसों'], ['Gram', 'चना']],
+  },
+  {
+    key: 'zaid', en: 'Zaid', hi: 'ज़ायद', span: 'Mar – Jun', note: 'Short summer crops',
+    start: 10, len: 2, months: [4, 5],
+    crops: [['Watermelon', 'तरबूज़'], ['Cucumber', 'खीरा'], ['Moong', 'मूँग']],
+  },
+];
+---
+
+<section class="seasons on-dark" data-observe>
+  <div class="container">
+    <div class="ss-head">
+      <p class="ss-title">Every season, <em>on time.</em> <span class="hi">हर मौसम, समय पर</span></p>
+      <p class="ss-sub">Book labour, machinery and inputs for every stage of the crop cycle.</p>
+    </div>
+
+    <div class="ss-timeline" aria-hidden="true">
+      <div class="ss-bars">
+        {seasons.map((s, i) => (
+          <span class={`ss-bar b-${s.key}`} style={`--s:${s.start};--l:${s.len};--i:${i}`}></span>
+        ))}
+        <span class="ss-now" data-ss-now><span>Now</span></span>
+      </div>
+      <div class="ss-months">
+        {months.map((m) => <span>{m}</span>)}
+      </div>
+    </div>
+
+    <div class="ss-cols">
+      {seasons.map((s) => (
+        <div class={`ss-col c-${s.key}`} data-season={s.key} data-months={s.months.join(',')}>
+          <p class="ss-name">{s.en} <span class="hi">{s.hi}</span><span class="ss-tag">In season</span></p>
+          <p class="ss-span">{s.span} · {s.note}</p>
+          <ul>
+            {s.crops.map(([en, hi]) => <li>{en} <span class="hi">{hi}</span></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const m = new Date().getMonth() + 1; // 1–12
+  const idx = (m + 6) % 12; // position on the Jun→May axis
+  const now = document.querySelector<HTMLElement>('[data-ss-now]');
+  if (now) {
+    now.style.setProperty('--m', String(idx));
+    now.classList.add('on');
+  }
+  // Prefer the season whose months include this month (Rabi wins the Oct/Mar overlap edges by list order).
+  const col = [...document.querySelectorAll<HTMLElement>('.ss-col')].find((c) =>
+    (c.dataset.months ?? '').split(',').map(Number).includes(m)
+  );
+  col?.classList.add('is-now');
+</script>
+
+<style>
+  .seasons { background: var(--forest); color: rgba(247, 244, 237, 0.72); padding: clamp(2.5rem, 5vw, 3.75rem) 0 clamp(2.75rem, 5vw, 4rem); }
+  .ss-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .ss-title { font-family: var(--font-heading); font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--cream); letter-spacing: -0.02em; line-height: 1.1; }
+  .ss-title em { color: var(--wheat); font-weight: 400; }
+  .ss-title .hi { font-size: 0.55em; color: rgba(247, 244, 237, 0.5); margin-left: 0.5rem; white-space: nowrap; display: inline-block; }
+  .ss-sub { font-size: 0.98rem; max-width: 26em; }
+
+  .ss-timeline { margin-bottom: 2rem; }
+  .ss-bars { position: relative; height: 10px; background: rgba(247, 244, 237, 0.08); border-radius: 999px; }
+  .ss-bar {
+    position: absolute; top: 0; bottom: 0;
+    left: calc(var(--s) / 12 * 100%);
+    width: calc(var(--l) / 12 * 100% - 4px);
+    border-radius: 999px;
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1.1s var(--ease-out);
+    transition-delay: calc(var(--i) * 0.25s);
+  }
+  .seasons.is-in .ss-bar { transform: scaleX(1); }
+  .b-kharif { background: var(--leaf-2); }
+  .b-rabi { background: var(--wheat); }
+  .b-zaid { background: var(--clay); }
+  .ss-now {
+    position: absolute; top: -8px; bottom: -8px; width: 2px;
+    left: calc((var(--m, 0) + 0.5) / 12 * 100%);
+    background: var(--cream);
+    opacity: 0; transition: opacity 0.6s ease 1.2s;
+  }
+  .seasons.is-in .ss-now.on { opacity: 1; }
+  .ss-now span {
+    position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream);
+  }
+  .ss-months { display: grid; grid-template-columns: repeat(12, 1fr); margin-top: 0.6rem; font-size: 0.75rem; color: rgba(247, 244, 237, 0.45); }
+
+  .ss-cols { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(247, 244, 237, 0.14); }
+  .ss-col { padding: 1.5rem 1.5rem 0 0; transition: opacity 0.4s; }
+  .ss-col + .ss-col { padding-left: 1.5rem; border-left: 1px solid rgba(247, 244, 237, 0.1); }
+  .ss-name { font-family: var(--font-heading); font-size: 1.6rem; color: var(--cream); display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+  .ss-name .hi { font-size: 1.05rem; }
+  .c-kharif .ss-name .hi { color: #9CC77E; }
+  .c-rabi .ss-name .hi { color: var(--wheat); }
+  .c-zaid .ss-name .hi { color: #E39A74; }
+  .ss-tag {
+    display: none;
+    font-family: var(--font-body); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--forest); background: var(--cream); padding: 0.2rem 0.5rem; border-radius: 4px; align-self: center;
+  }
+  .ss-col.is-now .ss-tag { display: inline-block; }
+  .ss-span { font-size: 0.9rem; margin: 0.3rem 0 0.9rem; }
+  .ss-col ul { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+  .ss-col li { color: rgba(247, 244, 237, 0.85); }
+  .ss-col li .hi { color: rgba(247, 244, 237, 0.45); font-size: 0.92em; }
+
+  @media (max-width: 760px) {
+    .ss-months span:nth-child(even) { visibility: hidden; }
+    .ss-cols { grid-template-columns: 1fr; }
+    .ss-col, .ss-col + .ss-col { padding: 1.25rem 0; border-left: 0; }
+    .ss-col + .ss-col { border-top: 1px solid rgba(247, 244, 237, 0.1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ss-bar { transform: none !important; transition: none !important; }
+  }
+</style>
