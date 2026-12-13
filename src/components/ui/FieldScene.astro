@@ -54,7 +54,7 @@ const dark = tone === 'dark';
 ---
 
 <div class={`field-scene fs-${variant} fs-${tone} ${className}`} data-observe aria-hidden="true">
-  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" role="presentation">
+  <svg viewBox={variant === 'full' ? `0 0 ${W} ${H}` : `0 80 ${W} ${H - 80}`} preserveAspectRatio="xMidYMax slice" role="presentation">
     <defs>
       <!-- Wheat stalk, base at 0,0 -->
       <symbol id={`wheat-${variant}`} overflow="visible">
@@ -163,11 +163,12 @@ const dark = tone === 'dark';
   .field-scene {
     position: relative;
     width: 100%;
-    height: clamp(170px, 19vw, 280px);
+    /* Height follows the drawing's aspect ratio so nothing is cropped from the top. */
+    height: max(170px, 18.1vw);
     overflow: hidden;
     pointer-events: none;
   }
-  .field-scene.fs-wheat { height: clamp(90px, 9vw, 140px); }
+  .field-scene.fs-wheat { height: max(110px, 12.5vw); }
   .field-scene svg { width: 100%; height: 100%; display: block; }
 
   /* Palette — light */
