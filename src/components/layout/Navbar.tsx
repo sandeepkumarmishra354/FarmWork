@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Menu, X, Home, Eye, Handshake, Mail, ArrowRight, Smartphone } from 'lucide-react';
 import { getPath } from '../../utils/paths';
+import Logo from '../ui/Logo';
 
 const navItems = [
   { href: '/',                label: 'Home',          icon: Home,        desc: 'Back to start'          },
@@ -59,10 +60,8 @@ export default function Navbar() {
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 
           {/* Brand */}
-          <a href={getPath('/')} style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-            <span style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: 900, letterSpacing: '-0.05em', color: 'var(--text-primary)' }}>
-              <span style={{ color: 'var(--primary)' }}>Farm</span>Work.
-            </span>
+          <a href={getPath('/')} aria-label="FarmWork home" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+            <Logo size={isMobile ? 36 : 44} wordmarkSize={isMobile ? '1.5rem' : '1.75rem'} />
           </a>
 
           {/* Desktop Nav Links */}
@@ -106,9 +105,7 @@ export default function Navbar() {
 
         {/* Drawer Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.5rem' }}>
-          <span style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', fontWeight: 900, letterSpacing: '-0.04em', color: 'var(--text-primary)' }}>
-            <span style={{ color: 'var(--primary)' }}>Farm</span>Work.
-          </span>
+          <Logo size={34} wordmarkSize="1.35rem" />
           <button
             onClick={() => setDrawerOpen(false)}
             aria-label="Close menu"

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getPath } from '../utils/paths';
+import { LogoMark } from '../components/ui/Logo';
 ---
 
 <Layout
@@ -55,7 +56,7 @@ import { getPath } from '../utils/paths';
             <div class="phone-notch"></div>
             <div class="phone-screen">
               <div class="mock-header">
-                <span class="mock-logo"><span style="color: var(--primary);">Farm</span>Work</span>
+                <span class="mock-logo"><LogoMark size={22} /><span><span style="color: var(--primary);">Farm</span>Work</span></span>
                 <span class="mock-status">● Online</span>
               </div>
               <div class="mock-cards">
@@ -235,6 +236,9 @@ import { getPath } from '../utils/paths';
   }
 
   .mock-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     font-family: var(--font-heading);
     font-weight: 900;
     font-size: 1.1rem;

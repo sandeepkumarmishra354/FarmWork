@@ -1,5 +1,6 @@
 ---
 import { getPath } from "../../utils/paths";
+import Logo from "../ui/Logo";
 ---
 
 <footer
@@ -12,13 +13,10 @@ import { getPath } from "../../utils/paths";
     <div>
       <a
         href={getPath("/")}
-        style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;"
+        aria-label="FarmWork home"
+        style="display: inline-flex; align-items: center; margin-bottom: 1rem;"
       >
-        <span
-          style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 800; color: var(--text-primary);"
-        >
-          <span style="color: var(--primary);">Farm</span>Work.
-        </span>
+        <Logo size={40} wordmarkSize="1.5rem" />
       </a>
       <p
         style="color: var(--text-secondary); max-width: 300px; margin-bottom: 2rem; line-height: 1.6;"
