@@ -1,0 +1,54 @@
+---
+/**
+ * KHero — the top of an inner page: a large headline that rises word by word,
+ * a short line, actions (default slot) and a picture in an arch that drifts
+ * and grows a little as you scroll away.
+ */
+import { getPath } from '../../utils/paths';
+
+export interface Props { eyebrow?: string; h1: string[]; sub?: string; img?: string; alt?: string }
+const { eyebrow, h1, sub, img, alt = '' } = Astro.props;
+---
+
+<section class="kx" data-kx>
+  <div class="container kx-grid">
+    <div class="kx-copy">
+      {eyebrow && <p class="eyebrow fade-up">{eyebrow}</p>}
+      <h1 class="display kx-title">{h1[0]}{h1[1] && <em class="italic-accent">{h1[1]}</em>}</h1>
+      {sub && <p class="lede kx-sub fade-up delay-2">{sub}</p>}
+      {Astro.slots.has('default') && <div class="kx-actions fade-up delay-3"><slot /></div>}
+    </div>
+    <div class="kx-media fade-up delay-2">
+      <div class="arch kx-arch" data-kx-arch>
+        {Astro.slots.has('media') ? <slot name="media" /> : img && <img src={getPath(img)} alt={alt} />}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduceMotion } from '../../scripts/motion';
+
+  if (!reduceMotion) {
+    document.querySelectorAll<HTMLElement>('[data-kx]').forEach((root) => {
+      const st = { trigger: root, start: 'top top', end: 'bottom top', scrub: true };
+      gsap.to(root.querySelector('[data-kx-arch]'), { yPercent: 10, scale: 1.06, rotate: 1.5, ease: 'none', scrollTrigger: st });
+      gsap.to(root.querySelector('.kx-copy'), { yPercent: -14, opacity: 0.2, ease: 'none', scrollTrigger: st });
+    });
+  }
+</script>
+
+<style>
+  .kx { padding: clamp(7.5rem, 13vw, 10rem) 0 clamp(3.5rem, 7vw, 6rem); overflow: hidden; }
+  .kx-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .kx-title { font-size: clamp(3rem, 7.4vw, 7rem); line-height: 0.98; letter-spacing: -0.045em; margin: 0.75rem 0 1.25rem; }
+  .kx-sub { max-width: 30rem; }
+  .kx-actions { margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+  .kx-media { justify-self: end; width: min(100%, 440px); }
+  .kx-arch { aspect-ratio: 4 / 5.1; box-shadow: 0 40px 80px -40px rgba(10, 29, 23, 0.5); will-change: transform; }
+  :global(.indic) .kx-title { letter-spacing: 0; line-height: 1.28; font-size: clamp(2.5rem, 5.6vw, 5.4rem); }
+  @media (max-width: 860px) {
+    .kx-grid { grid-template-columns: 1fr; }
+    .kx-media { justify-self: center; width: min(86%, 380px); }
+  }
+</style>

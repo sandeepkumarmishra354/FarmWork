@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import { getPath } from '../utils/paths';
 import DashboardMock from '../components/ui/DashboardMock.astro';
+import PinStory from '../components/motion/PinStory.astro';
+import ScrubText from '../components/motion/ScrubText.astro';
 import { langFromUrl, href } from '../i18n';
 import { FPC } from '../i18n/pages/fpc';
 
@@ -18,6 +20,7 @@ const icons = [
 const numerals = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
 const capabilities = t.caps.items.map(([title, text], i) => ({ n: lang === 'en' ? numerals[i] : String(i + 1).padStart(2, '0'), title, text, icon: icons[i] }));
 const demoHref = href(lang, '/contact') + '?role=fpc';
+const stop = lang === 'hi' || lang === 'or' ? '।' : '.';
 const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
 ---
 
@@ -27,59 +30,30 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
       <div class="fpc-head">
         <div>
           <p class="eyebrow fade-up">{t.hero.eyebrow}</p>
-          <h1 class="display fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
+          <h1 class="display">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
         </div>
-        <div class="fade-up delay-2">
-          <p class="lede">{t.hero.lede}</p>
-          <div class="fpc-actions">
-            <a href={demoHref} class="btn">
-              {t.hero.demo}
-              <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={arrow} />
-            </a>
-            <a href="#capabilities" class="btn btn-ghost">{t.hero.six}</a>
-          </div>
+        <div class="fpc-actions fade-up delay-2">
+          <a href={demoHref} class="btn">
+            {t.hero.demo}
+            <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={arrow} />
+          </a>
+          <a href="#capabilities" class="btn btn-ghost">{t.hero.six}</a>
         </div>
       </div>
-      <div class="fpc-dash fade-up delay-3">
-        <DashboardMock />
+      <div class="fpc-dash-stage">
+        <div class="fpc-dash fade-up delay-3" data-dash>
+          <DashboardMock />
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="capabilities">
-    <div class="container">
-      <div class="section-head">
-        <div data-reveal>
-          <p class="eyebrow">{t.caps.eyebrow}</p>
-          <h2 class="h-xl">{t.caps.h2[0]}<em class="italic-accent">{t.caps.h2[1]}</em></h2>
-        </div>
-        <p class="lede" data-reveal style="--d:120ms">{t.caps.lede}</p>
-      </div>
-
-      <div class="caps">
-        {capabilities.map((c, i) => (
-          <article class="cap" data-reveal style={`--d:${(i % 3) * 90}ms`}>
-            <div class="cap-top">
-              <span class="cap-n">{c.n}</span>
-              <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} />
-            </div>
-            <h3>{c.title}</h3>
-            <p>{c.text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+  <PinStory id="capabilities" kicker={t.caps.eyebrow} tone="dark" wave
+    items={capabilities.map((c) => ({ name: c.title, line: c.text, svg: c.icon }))} />
 
   <section class="section bg-forest on-dark loop">
     <div class="container">
-      <div class="section-head">
-        <div data-reveal>
-          <p class="eyebrow">{t.loop.eyebrow}</p>
-          <h2 class="h-xl">{t.loop.h2[0]}<em>{t.loop.h2[1]}</em></h2>
-        </div>
-        <p class="lede loop-lede" data-reveal style="--d:120ms">{t.loop.lede}</p>
-      </div>
+      <h2 class="h-xl loop-title">{t.loop.h2[0]}<em class="italic-accent">{t.loop.h2[1]}</em></h2>
 
       <div class="loop-grid" data-observe>
         <div class="loop-card">
@@ -105,29 +79,13 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
     </div>
   </section>
 
+  <ScrubText kicker={t.why.eyebrow}
+    lines={t.why.values.map(([title], i) => (i === t.why.values.length - 1 ? [title + stop, true] : title + stop) as string | [string, boolean])} />
+
   <section class="section">
     <div class="container">
-      <div class="section-head">
-        <div data-reveal>
-          <p class="eyebrow">{t.why.eyebrow}</p>
-          <h2 class="h-xl">{t.why.h2[0]}<em class="italic-accent">{t.why.h2[1]}</em></h2>
-        </div>
-      </div>
-      <div class="ledger">
-        {t.why.values.map(([title, d], i) => (
-          <div class="ledger-row" data-reveal style={`--d:${i * 80}ms`}>
-            <span class="ledger-num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{title}</h3>
-            <p>{d}</p>
-          </div>
-        ))}
-      </div>
-
       <div class="fpc-cta" data-reveal>
-        <div>
-          <h3>{t.why.ctaH}</h3>
-          <p>{t.why.ctaP}</p>
-        </div>
+        <h3>{t.why.ctaH}</h3>
         <a href={demoHref} class="btn btn-wheat">
           {t.hero.demo}
           <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={arrow} />
@@ -136,6 +94,17 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
     </div>
   </section>
 </Layout>
+
+<script>
+  import { gsap, reduceMotion } from '../scripts/motion';
+  // The dashboard tips back and settles flat as you scroll to it.
+  if (!reduceMotion) {
+    gsap.fromTo('[data-dash]', { rotateX: 22, scale: 0.88, y: 40 }, {
+      rotateX: 0, scale: 1, y: 0, ease: 'none',
+      scrollTrigger: { trigger: '.fpc-dash-stage', start: 'top 95%', end: 'top 25%', scrub: true },
+    });
+  }
+</script>
 
 <style>
   .fpc-hero { padding: clamp(8rem, 13vw, 10rem) 0 clamp(3rem, 6vw, 5rem); position: relative; }
@@ -146,7 +115,10 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
   .fpc-head { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 2rem 4rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
   .fpc-head .display { font-size: clamp(2.6rem, 6vw, 5.25rem); }
   .fpc-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.75rem; }
-  .fpc-dash { max-width: 1080px; margin: 0 auto; }
+  .fpc-dash { max-width: 1080px; margin: 0 auto; transform-origin: 50% 0; }
+  .fpc-dash-stage { perspective: 1400px; }
+  .loop-title { margin-bottom: clamp(2.5rem, 5vw, 4rem); max-width: 16em; }
+  .fpc-cta h3 { margin: 0; max-width: 22em; }
 
   .caps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
   .cap { padding: 2rem 2rem 2.25rem 0; border-bottom: 1px solid var(--rule); position: relative; }
@@ -194,7 +166,7 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
   @keyframes flowL { 0% { left: calc(100% - 10px); opacity: 0; } 10%, 90% { opacity: 1; } 100% { left: 0; opacity: 0; } }
 
   .fpc-cta {
-    margin-top: clamp(3rem, 6vw, 5rem);
+    margin-top: 0;
     background: var(--forest);
     color: rgba(247, 244, 237, 0.75);
     border-radius: 18px;

@@ -7,12 +7,15 @@ import { DEMO_VIDEO, DEMO_POSTER } from '../data/app';
 import { langFromUrl, href } from '../i18n';
 import { ui } from '../i18n/ui';
 import { PRODUCT } from '../i18n/pages/product';
+import { HOME } from '../i18n/pages/home';
+import PinStory from '../components/motion/PinStory.astro';
 
 const lang = langFromUrl(Astro.url);
 const t = PRODUCT[lang];
 const u = ui(lang);
 const isYouTube = DEMO_VIDEO.includes('youtube.com') || DEMO_VIDEO.includes('youtu.be');
 const whoHrefs = ['/farmers', '/service-providers', '/fpc'];
+const whoImgs = ['/media/img-6.jpeg', '/media/mechanization.jpeg', '/media/img-5.jpeg'];
 ---
 
 <Layout title={t.meta.title} description={t.meta.description} canonicalPath="/product" pageType="ItemPage" keywords={t.meta.keywords}>
@@ -22,11 +25,10 @@ const whoHrefs = ['/farmers', '/service-providers', '/fpc'];
       <div>
         <p class="live-badge fade-up"><svg class="gp" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.8 12 3.6 22.2c-.4-.2-.6-.6-.6-1V2.8c0-.4.2-.8.6-1Z"/><path fill="#FBBC04" d="m17.1 8.7-3.3 3.3 3.3 3.3 3.8-2.2c.8-.4.8-1.6 0-2.1l-3.8-2.3Z"/><path fill="#4285F4" d="M13.8 12 3.6 22.2c.3.2.8.2 1.2 0l12.3-6.9-3.3-3.3Z"/><path fill="#EA4335" d="M13.8 12 17.1 8.7 4.8 1.8c-.4-.2-.9-.2-1.2 0L13.8 12Z"/></svg>{u.appBand.label}</p>
         <h1 class="display fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
-        <p class="lede fade-up delay-2">{t.hero.lede}</p>
         <div class="fade-up delay-3" style="margin-top: 2rem;"><PlayStoreCTA /></div>
       </div>
 
-      <div class="pr-fan fade-up delay-2" aria-hidden="true">
+      <div class="pr-fan fade-up delay-2" aria-hidden="true" data-fan>
         <img class="f1" src={getPath('/media/app/welcome.jpg')} alt="" />
         <img class="f3" src={getPath('/media/app/community.jpg')} alt="" />
         <img class="f2" src={getPath('/media/app/book-services.jpg')} alt="" />
@@ -41,7 +43,6 @@ const whoHrefs = ['/farmers', '/service-providers', '/fpc'];
           <p class="eyebrow">{t.tour.eyebrow}</p>
           <h2 class="h-xl">{t.tour.h2[0]}<em class="italic-accent">{t.tour.h2[1]}</em></h2>
         </div>
-        <p class="lede" data-reveal style="--d:120ms">{t.tour.lede}</p>
       </div>
       <ScreenshotGallery />
     </div>
@@ -69,26 +70,8 @@ const whoHrefs = ['/farmers', '/service-providers', '/fpc'];
     </section>
   )}
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div data-reveal>
-          <p class="eyebrow">{t.who.eyebrow}</p>
-          <h2 class="h-xl">{t.who.h2[0]}<em class="italic-accent">{t.who.h2[1]}</em></h2>
-        </div>
-      </div>
-      <div class="who">
-        {t.who.items.map(([title, d], i) => (
-          <a href={href(lang, whoHrefs[i])} class="who-item" data-reveal style={`--d:${i * 90}ms`}>
-            <span class="ledger-num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{title}</h3>
-            <p>{d}</p>
-            <span class="who-arr">→</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
+  <PinStory kicker={t.who.eyebrow} link={HOME[lang].worlds.explore} wave
+    items={t.who.items.map(([name, line], i) => ({ name, line, img: whoImgs[i], href: href(lang, whoHrefs[i]) }))} />
 
   <section class="section-tight pr-final">
     <div class="container pr-final-inner" data-reveal>
@@ -100,6 +83,20 @@ const whoHrefs = ['/farmers', '/service-providers', '/fpc'];
     </div>
   </section>
 </Layout>
+
+<script>
+  import { gsap, reduceMotion } from '../scripts/motion';
+  // The fanned phones spread wider as you scroll past them.
+  if (!reduceMotion) {
+    const fan = document.querySelector('[data-fan]');
+    if (fan) {
+      const st = { trigger: fan, start: 'top 60%', end: 'bottom top', scrub: true };
+      gsap.to(fan.querySelector('.f1'), { xPercent: -28, rotate: -14, ease: 'none', scrollTrigger: st });
+      gsap.to(fan.querySelector('.f3'), { xPercent: 28, rotate: 14, ease: 'none', scrollTrigger: st });
+      gsap.to(fan.querySelector('.f2'), { yPercent: -10, scale: 1.06, ease: 'none', scrollTrigger: st });
+    }
+  }
+</script>
 
 <style>
   .pr-hero { padding: clamp(8rem, 13vw, 10rem) 0 clamp(4rem, 7vw, 6rem); overflow: hidden; }
@@ -118,8 +115,6 @@ const whoHrefs = ['/farmers', '/service-providers', '/fpc'];
   .f1 { left: 0; top: 8%; transform: rotate(-8deg); }
   .f2 { left: 27%; top: 0; z-index: 2; }
   .f3 { right: 0; top: 10%; transform: rotate(8deg); }
-  .pr-fan:hover .f1 { transform: rotate(-11deg) translateX(-12px); }
-  .pr-fan:hover .f3 { transform: rotate(11deg) translateX(12px); }
 
   .demo { aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--forest); }
   .demo iframe, .demo video { width: 100%; height: 100%; border: 0; display: block; }

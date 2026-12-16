@@ -1,0 +1,54 @@
+---
+/**
+ * ScrubText — a big statement whose words fill in as you scroll past it.
+ * Pass `lines`; a line given as [text, true] is set in the accent colour.
+ */
+export interface Props { kicker?: string; lines: (string | [string, boolean])[]; tone?: 'dark' | 'light' }
+const { kicker, lines, tone = 'light' } = Astro.props;
+---
+
+<section class:list={['st', `st-${tone}`]} data-scrub-text>
+  <div class="container st-inner">
+    {kicker && <p class="eyebrow st-kicker">{kicker}</p>}
+    <p class="st-text" data-nosplit>
+      {lines.map((l) => Array.isArray(l) ? <span class="st-l st-accent">{l[0]} </span> : <span class="st-l">{l} </span>)}
+    </p>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduceMotion } from '../../scripts/motion';
+
+  if (!reduceMotion) {
+    document.querySelectorAll<HTMLElement>('[data-scrub-text]').forEach((root) => {
+      const words: HTMLElement[] = [];
+      root.querySelectorAll<HTMLElement>('.st-l').forEach((line) => {
+        const parts = (line.textContent ?? '').trim().split(/\s+/);
+        line.textContent = '';
+        parts.forEach((p) => {
+          const w = document.createElement('span');
+          w.className = 'st-w';
+          w.textContent = p;
+          line.append(w, ' ');
+          words.push(w);
+        });
+      });
+      gsap.fromTo(words, { opacity: 0.14 }, {
+        opacity: 1, ease: 'none', stagger: 0.1,
+        scrollTrigger: { trigger: root.querySelector('.st-text'), start: 'top 80%', end: 'bottom 45%', scrub: true },
+      });
+    });
+  }
+</script>
+
+<style>
+  .st { padding: clamp(6rem, 14vw, 11rem) 0; background: var(--paper); color: var(--ink); }
+  .st-dark { background: var(--forest); color: var(--cream); }
+  .st-inner { max-width: 1100px; }
+  .st-dark .st-kicker { color: var(--wheat-2); }
+  .st-text { font-family: var(--font-heading); font-weight: 560; font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.14; letter-spacing: -0.03em; margin-top: 1.5rem; }
+  .st-accent { color: var(--leaf); font-style: italic; }
+  .st-dark .st-accent { color: var(--wheat); }
+  :global(.indic) .st-text { letter-spacing: 0; line-height: 1.45; font-size: clamp(1.8rem, 3.8vw, 3.3rem); }
+  :global(.indic) .st-accent { font-style: normal; }
+</style>

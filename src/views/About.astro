@@ -2,11 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import { getPath } from '../utils/paths';
 import EcosystemDiagram from '../components/ui/EcosystemDiagram.astro';
-import Sprout from '../components/ui/Sprout.astro';
+import ScrubText from '../components/motion/ScrubText.astro';
+import HScroll from '../components/motion/HScroll.astro';
 import { langFromUrl } from '../i18n';
 import { ABOUT } from '../i18n/pages/about';
 
 const t = ABOUT[langFromUrl(Astro.url)];
+const buildImgs = ['/media/img-7.jpeg', '/media/mechanization.jpeg', '/media/input-partner.png', '/media/img-2.jpeg', '/media/farmers.jpeg', '/media/img-1.jpeg'];
 ---
 
 <Layout title={t.meta.title} description={t.meta.description} canonicalPath="/about" pageType="AboutPage" keywords={t.meta.keywords}>
@@ -17,7 +19,6 @@ const t = ABOUT[langFromUrl(Astro.url)];
       <div>
         <p class="eyebrow fade-up">{t.hero.eyebrow}</p>
         <h1 class="display ab-title fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
-        <p class="lede fade-up delay-2">{t.hero.lede}</p>
       </div>
 
       <div class="ab-media fade-up delay-2">
@@ -41,41 +42,13 @@ const t = ABOUT[langFromUrl(Astro.url)];
 
       <EcosystemDiagram />
 
-      <div class="core-closing">
-        <p class="core-closing-line" data-reveal>
-          {t.core.line1}<br />
-          <span>{t.core.line2}</span>
-        </p>
-        <p class="core-closing-answer" data-reveal style="--d:150ms">{t.core.answer}</p>
-      </div>
     </div>
   </section>
+
+  <ScrubText tone="dark" lines={[t.core.line1, t.core.line2, [t.core.answer, true]]} />
 
   <!-- ── WHAT WE BUILD ────────────────────────────────────── -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div data-reveal>
-          <p class="eyebrow">{t.build.eyebrow}</p>
-          <h2 class="h-xl">{t.build.h2[0]}<em class="italic-accent">{t.build.h2[1]}</em></h2>
-        </div>
-        <div class="build-aside" data-reveal style="--d:120ms">
-          <Sprout size={72} />
-          <p class="lede">{t.build.aside}</p>
-        </div>
-      </div>
-
-      <div class="ledger">
-        {t.build.items.map(([title, d], i) => (
-          <div class="ledger-row" data-reveal style={`--d:${i * 70}ms`}>
-            <span class="ledger-num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{title}</h3>
-            <p>{d}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+  <HScroll kicker={t.build.eyebrow} tone="paper" steps={t.build.items.map(([name, line], i) => ({ name, line, img: buildImgs[i] }))} />
 </Layout>
 
 <style>

@@ -21,11 +21,10 @@ const contact = href(lang, "/contact");
           <p class="eyebrow fade-up">{t.hero.eyebrow}</p>
           <h1 class="display fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
         </div>
-        <p class="lede fade-up delay-2">{t.hero.lede}</p>
       </div>
     </div>
     <div class="container">
-      <figure class="pw-banner" data-reveal="wipe">
+      <figure class="pw-banner" data-reveal="wipe" data-drift>
         <img src={getPath("/media/img-4.jpeg")} alt={t.hero.alt} />
         <figcaption>{t.hero.caption}</figcaption>
       </figure>
@@ -43,13 +42,16 @@ const contact = href(lang, "/contact");
 
       <!-- TAB 1 -->
       <div class="tab-pane active" id="tab-ecosystem" role="tabpanel">
-        <div class="partner-grid">
+        <div class="plist">
           {t.partners.map(([title, d], i) => (
-            <article class="partner-cell" data-reveal style={`--d:${(i % 3) * 90}ms`}>
-              <span class="ledger-num">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{title}</h3>
+            <details class="prow" name="partners" data-reveal style={`--d:${(i % 4) * 60}ms`}>
+              <summary>
+                <span class="prow-n">{String(i + 1).padStart(2, "0")}</span>
+                <span class="prow-t">{title}</span>
+                <span class="prow-x" aria-hidden="true"></span>
+              </summary>
               <p>{d}</p>
-            </article>
+            </details>
           ))}
         </div>
       </div>
@@ -59,7 +61,6 @@ const contact = href(lang, "/contact");
         <div class="pane-head">
           <p class="eyebrow">{t.amb.eyebrow}</p>
           <h2 class="h-lg">{t.amb.h2[0]}<em class="italic-accent">{t.amb.h2[1]}</em></h2>
-          <p class="lede">{t.amb.lede}</p>
         </div>
         <AmbassadorFlow />
       </div>
@@ -69,7 +70,6 @@ const contact = href(lang, "/contact");
         <div class="pane-head">
           <p class="eyebrow">{t.stu.eyebrow}</p>
           <h2 class="h-lg">{t.stu.h2[0]}<em class="italic-accent">{t.stu.h2[1]}</em></h2>
-          <p class="lede">{t.stu.lede}</p>
         </div>
 
         <div class="stats-split">
@@ -199,26 +199,24 @@ const contact = href(lang, "/contact");
   .tab-pane.active { display: block; animation: paneIn 0.6s var(--ease-out); }
   @keyframes paneIn { from { opacity: 0; transform: translateY(14px); } }
 
-  .partner-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    border-top: 2px solid var(--ink);
+  .plist { border-top: 2px solid var(--ink); }
+  .prow { border-bottom: 1px solid var(--rule); }
+  .prow summary {
+    list-style: none; cursor: pointer; display: grid; grid-template-columns: 3.5rem 1fr 2rem; align-items: center; gap: 1rem;
+    padding: clamp(1.1rem, 2.2vw, 1.6rem) 0; transition: color 0.3s, padding 0.5s var(--ease-out);
   }
-  .partner-cell {
-    padding: 2rem 2rem 2.25rem 0;
-    border-bottom: 1px solid var(--rule);
-    position: relative;
-    transition: background 0.3s ease;
-  }
-  .partner-cell:not(:nth-child(3n + 1)) { padding-left: 2rem; border-left: 1px solid var(--rule); }
-  .partner-cell h3 { font-size: 1.45rem; font-weight: 560; margin: 0.6rem 0 0.6rem; line-height: 1.15; }
-  .partner-cell p { color: var(--ink-2); font-size: 0.98rem; line-height: 1.55; }
-  .partner-cell::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-    background: var(--wheat); transform: scaleX(0); transform-origin: left;
-    transition: transform 0.5s var(--ease-out);
-  }
-  .partner-cell:hover::after { transform: scaleX(1); }
+  .prow summary::-webkit-details-marker { display: none; }
+  .prow-n { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.1em; color: var(--soil); }
+  .prow-t { font-family: var(--font-heading); font-weight: 560; font-size: clamp(1.6rem, 3.4vw, 2.9rem); letter-spacing: -0.03em; line-height: 1.1; }
+  .prow-x { position: relative; width: 22px; height: 22px; justify-self: end; }
+  .prow-x::before, .prow-x::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: currentColor; transition: transform 0.4s var(--ease-out); }
+  .prow-x::after { transform: rotate(90deg); }
+  .prow summary:hover { color: var(--leaf); padding-left: 0.75rem; }
+  .prow[open] summary { color: var(--leaf); }
+  .prow[open] .prow-x::after { transform: rotate(0deg); }
+  .prow p { padding: 0 2rem 1.75rem 4.5rem; max-width: 46rem; color: var(--ink-2); font-size: clamp(1.02rem, 1.3vw, 1.15rem); line-height: 1.55; animation: prow-in 0.5s var(--ease-out); }
+  @keyframes prow-in { from { opacity: 0; transform: translateY(-8px); } }
+  :global(.indic) .prow-t { letter-spacing: 0; line-height: 1.35; }
 
   .pane-head { max-width: 700px; margin-bottom: 2.5rem; }
   .pane-head .h-lg { margin-bottom: 1rem; }
@@ -251,18 +249,12 @@ const contact = href(lang, "/contact");
   .cta-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
   @media (max-width: 1024px) {
-    .partner-grid { grid-template-columns: 1fr 1fr; }
-    .partner-cell:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
-    .partner-cell:nth-child(even) { padding-left: 2rem; border-left: 1px solid var(--rule); }
   }
   @media (max-width: 800px) {
     .pw-hero-grid { grid-template-columns: 1fr; }
     .stats-split { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
-    .partner-grid { grid-template-columns: 1fr; }
-    .partner-cell:nth-child(even) { padding-left: 0; border-left: 0; }
-    .partner-cell { padding: 1.5rem 0; }
     .tab-nav { gap: 1.5rem; }
   }
 </style>

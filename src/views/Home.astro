@@ -5,6 +5,8 @@ import AppBand from '../components/ui/AppBand.astro';
 import { PLAY_STORE_URL } from '../data/app';
 import HeroScene from '../components/ui/HeroScene.astro';
 import Sprout from '../components/ui/Sprout.astro';
+import PinStory from '../components/motion/PinStory.astro';
+import HScroll from '../components/motion/HScroll.astro';
 import { langFromUrl, href } from '../i18n';
 import { ui } from '../i18n/ui';
 import { HOME } from '../i18n/pages/home';
@@ -69,44 +71,9 @@ const floaters: [string, number, number, number, number, number][] = [
     </div>
   </section>
 
-  <!-- ── THREE WORLDS: pinned, rises over the hero on a wave ── -->
-  <section class="kw" id="worlds" data-kw>
-    <svg class="kw-wave" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 60C240 0 480 0 720 60s480 60 720 0 480-60 720 0 480 60 720 0V120H0Z" fill="#0A1D17"/>
-    </svg>
-    <div class="kw-pin">
-      <div class="container kw-grid">
-        <div class="kw-left">
-          <p class="eyebrow kw-kicker">{t.worlds.kicker}</p>
-          <ol class="kw-names">
-            {t.worlds.items.map((w, i) => (
-              <li>
-                <button type="button" class:list={['kw-name', { 'is-on': i === 0 }]} data-i={i}>
-                  <span class="kw-num">0{i + 1}</span>{w.name}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div class="kw-lines">
-            {t.worlds.items.map((w, i) => (
-              <div class:list={['kw-line', { 'is-on': i === 0 }]} data-i={i}>
-                <p>{w.line}</p>
-                <a href={go(worlds[i].href)} class="kw-go">{t.worlds.explore} <span class="arr">→</span></a>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div class="kw-media">
-          {worlds.map((w, i) => (
-            <figure class:list={['kw-fig', `tone-${w.tone}`, { 'is-on': i === 0 }]} data-i={i}>
-              <img src={getPath(w.img)} alt="" loading={i ? 'lazy' : 'eager'} />
-            </figure>
-          ))}
-          <div class="kw-dots" aria-hidden="true">{worlds.map((_, i) => <i class:list={{ 'is-on': i === 0 }} />)}</div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <!-- ── THREE WORLDS: rises over the hero on a wave, stays while you scroll ── -->
+  <PinStory id="worlds" kicker={t.worlds.kicker} link={t.worlds.explore} wave
+    items={t.worlds.items.map((w, i) => ({ name: w.name, line: w.line, img: worlds[i].img, href: go(worlds[i].href) }))} />
 
   <!-- ── WORD BANDS: move with your scroll ────────────────── -->
   <section class="kb" aria-hidden="true" data-kb>
@@ -119,30 +86,7 @@ const floaters: [string, number, number, number, number, number][] = [
   </section>
 
   <!-- ── A SEASON: horizontal scroll ──────────────────────── -->
-  <section class="ks" data-ks>
-    <div class="ks-pin">
-      <p class="eyebrow ks-kicker container">{t.season.kicker}</p>
-      <div class="ks-track">
-        {t.season.steps.map((s, i) => (
-          <article class="ks-step">
-            <span class="ks-num">0{i + 1}</span>
-            <div class="ks-text">
-              <h3 class="ks-name">{s.name}</h3>
-              <p class="ks-line">{s.line}</p>
-            </div>
-            <figure class="ks-photo" style={`--tilt:${[-4, 3, -2, 4][i]}deg`}>
-              <img src={getPath(stepImgs[i])} alt="" loading="lazy" />
-            </figure>
-          </article>
-        ))}
-      </div>
-      <div class="ks-bar container" aria-hidden="true">
-        <span class="ks-cur">01</span>
-        <span class="ks-rail"><i class="ks-fill"></i></span>
-        <span>04</span>
-      </div>
-    </div>
-  </section>
+  <HScroll kicker={t.season.kicker} steps={t.season.steps.map((st, i) => ({ ...st, img: stepImgs[i] }))} />
 
   <AppBand />
 
@@ -164,7 +108,7 @@ const floaters: [string, number, number, number, number, number][] = [
 </Layout>
 
 <script>
-  import { gsap, ScrollTrigger, reduceMotion, scrollToTarget } from '../scripts/motion';
+  import { gsap, ScrollTrigger, reduceMotion } from '../scripts/motion';
 
   const mm = gsap.matchMedia();
   const desktop = '(min-width: 861px)';
@@ -212,35 +156,6 @@ const floaters: [string, number, number, number, number, number][] = [
     });
   }
 
-  /* ── Three worlds ── */
-  const kw = document.querySelector<HTMLElement>('[data-kw]')!;
-  const names = [...kw.querySelectorAll<HTMLElement>('.kw-name')];
-  const wl = [...kw.querySelectorAll<HTMLElement>('.kw-line')];
-  const figs = [...kw.querySelectorAll<HTMLElement>('.kw-fig')];
-  const dots = [...kw.querySelectorAll<HTMLElement>('.kw-dots i')];
-  let cur = 0;
-  const show = (i: number) => {
-    if (i === cur) return;
-    cur = i;
-    [names, wl, figs, dots].forEach((set) => set.forEach((el, k) => el.classList.toggle('is-on', k === i)));
-  };
-  let pinST: ScrollTrigger | null = null;
-  mm.add(desktop, () => {
-    if (reduceMotion) return;
-    pinST = ScrollTrigger.create({
-      trigger: kw, start: 'top top', end: '+=200%', pin: '.kw-pin', scrub: true,
-      onUpdate: (self) => show(Math.min(2, Math.floor(self.progress * 2.999))),
-    });
-    return () => { pinST = null; };
-  });
-  names.forEach((n, i) => n.addEventListener('click', () => {
-    if (pinST) scrollToTarget(pinST.start + (pinST.end - pinST.start) * ((i + 0.5) / 3));
-    else show(i);
-  }));
-  if (!reduceMotion) {
-    gsap.fromTo('.kw-wave', { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: kw, start: 'top bottom', end: 'top top', scrub: true } });
-  }
-
   /* ── Word bands ── */
   if (!reduceMotion) {
     document.querySelectorAll<HTMLElement>('.kb-track').forEach((tr) => {
@@ -255,28 +170,6 @@ const floaters: [string, number, number, number, number, number][] = [
     ScrollTrigger.create({ trigger: '[data-kb]', start: 'top bottom', end: 'bottom top', onUpdate: (s) => skew(gsap.utils.clamp(-8, 8, s.getVelocity() / -300)) });
   }
 
-  /* ── Season: horizontal ── */
-  const ks = document.querySelector<HTMLElement>('[data-ks]')!;
-  const track = ks.querySelector<HTMLElement>('.ks-track')!;
-  const fill = ks.querySelector<HTMLElement>('.ks-fill')!;
-  const curEl = ks.querySelector<HTMLElement>('.ks-cur')!;
-  mm.add(desktop, () => {
-    if (reduceMotion) return;
-    const dist = () => track.scrollWidth - innerWidth;
-    const tween = gsap.to(track, {
-      x: () => -dist(), ease: 'none',
-      scrollTrigger: {
-        trigger: ks, start: 'top top', end: () => '+=' + dist(), pin: '.ks-pin', scrub: 0.5, invalidateOnRefresh: true,
-        onUpdate: (s) => { fill.style.transform = `scaleX(${s.progress})`; curEl.textContent = '0' + (1 + Math.min(3, Math.floor(s.progress * 3.999))); },
-      },
-    });
-    ks.querySelectorAll<HTMLElement>('.ks-photo img').forEach((img) => {
-      gsap.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: img.parentElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
-    });
-    ks.querySelectorAll<HTMLElement>('.ks-num').forEach((n) => {
-      gsap.from(n, { yPercent: 60, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: n, containerAnimation: tween, start: 'left 90%', end: 'left 50%', scrub: true } });
-    });
-  });
 </script>
 
 <style>
@@ -307,39 +200,6 @@ const floaters: [string, number, number, number, number, number][] = [
   .kh-cue-dot { animation: cue 1.8s var(--ease-out) infinite; }
   @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(9px); opacity: 0; } 100% { opacity: 0; } }
 
-  /* ── Worlds ── */
-  .kw { position: relative; z-index: 5; background: var(--forest); color: var(--cream); margin-top: -1px; }
-  .kw-wave { position: absolute; left: 0; bottom: calc(100% - 2px); width: 200%; height: clamp(40px, 7vw, 110px); display: block; }
-  .kw-pin { height: 100svh; min-height: 640px; display: flex; align-items: center; }
-  .kw-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; width: 100%; }
-  .kw-kicker { color: var(--wheat-2); }
-  .kw-names { list-style: none; padding: 0; margin: 1.5rem 0 2rem; }
-  .kw-name {
-    all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 1rem;
-    font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.04em;
-    font-size: clamp(2.8rem, 7vw, 6.4rem); line-height: 1.02; color: rgba(247, 244, 237, 0.16);
-    transition: color 0.6s var(--ease-out), transform 0.6s var(--ease-out);
-  }
-  .kw-name:hover { color: rgba(247, 244, 237, 0.4); }
-  .kw-name.is-on { color: var(--wheat); transform: translateX(0.25em); }
-  .kw-name:focus-visible { outline: 2px solid var(--wheat); outline-offset: 6px; border-radius: 6px; }
-  .kw-num { font-family: var(--font-body); font-size: 0.85rem; letter-spacing: 0.1em; font-weight: 600; color: rgba(247, 244, 237, 0.45); transform: translateY(-1.6em); }
-  .kw-lines { position: relative; min-height: 6.5rem; }
-  .kw-line { position: absolute; inset: 0 auto auto 0; max-width: 30rem; opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.6s var(--ease-out); pointer-events: none; }
-  .kw-line.is-on { opacity: 1; transform: none; pointer-events: auto; }
-  .kw-line p { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.45; color: rgba(247, 244, 237, 0.82); margin-bottom: 1rem; }
-  .kw-go { color: var(--wheat-2); font-weight: 600; display: inline-flex; gap: 0.4rem; }
-  .kw-go .arr { transition: transform 0.3s var(--ease-out); }
-  .kw-go:hover .arr { transform: translateX(5px); }
-  .kw-media { position: relative; aspect-ratio: 4 / 5; width: min(100%, 440px); justify-self: end; }
-  .kw-fig { position: absolute; inset: 0; margin: 0; border-radius: 999px 999px 18px 18px; overflow: hidden; clip-path: inset(100% 0 0 0 round 999px 999px 18px 18px); transition: clip-path 1s var(--ease-out); }
-  .kw-fig.is-on { clip-path: inset(0 0 0 0 round 999px 999px 18px 18px); z-index: 1; }
-  .kw-fig img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); transition: transform 1.4s var(--ease-out); }
-  .kw-fig.is-on img { transform: scale(1); }
-  .kw-dots { position: absolute; right: -1.75rem; top: 50%; transform: translateY(-50%); display: grid; gap: 0.5rem; }
-  .kw-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(247, 244, 237, 0.25); transition: background 0.4s, transform 0.4s; }
-  .kw-dots i.is-on { background: var(--wheat); transform: scale(1.5); }
-
   /* ── Bands ── */
   .kb { position: relative; z-index: 4; padding: clamp(4rem, 8vw, 7rem) 0; overflow: hidden; background: var(--paper); }
   .kb-band { white-space: nowrap; padding: 0.9rem 0; will-change: transform; }
@@ -350,25 +210,6 @@ const floaters: [string, number, number, number, number, number][] = [
   .kb-track :global(.kb-ico) { width: clamp(34px, 4vw, 52px); height: auto; flex: none; }
   .kb-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--wheat); flex: none; }
 
-  /* ── Season ── */
-  .ks { position: relative; background: var(--paper-2); overflow: hidden; }
-  .ks-pin { height: 100svh; min-height: 640px; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.5rem, 3vh, 2.5rem); padding: 5.5rem 0 2rem; }
-  .ks-track { display: flex; width: max-content; padding-left: clamp(1.25rem, 5vw, 5rem); will-change: transform; }
-  .ks-step { position: relative; width: min(78vw, 1050px); flex: none; display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding-right: clamp(3rem, 8vw, 8rem); }
-  .ks-num {
-    position: absolute; left: -0.06em; top: -0.42em; z-index: 0;
-    font-family: var(--font-heading); font-weight: 700; font-size: clamp(8rem, 20vw, 17rem); line-height: 1;
-    color: transparent; -webkit-text-stroke: 2px rgba(47, 107, 51, 0.28); letter-spacing: -0.06em; pointer-events: none;
-  }
-  .ks-text { position: relative; z-index: 1; padding-top: clamp(4rem, 10vw, 8rem); }
-  .ks-name { font-size: clamp(3rem, 7vw, 6rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1; color: var(--forest); margin-bottom: 1rem; }
-  .ks-line { font-size: clamp(1.1rem, 1.6vw, 1.4rem); line-height: 1.45; color: var(--ink-2); max-width: 22rem; }
-  .ks-photo { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: var(--cream); padding: 12px 12px 46px; box-shadow: 0 30px 60px -30px rgba(10, 29, 23, 0.45); transform: rotate(var(--tilt)); }
-  .ks-photo img { width: 116%; max-width: none; margin-left: -8%; height: 100%; object-fit: cover; border-radius: 4px; }
-  .ks-bar { display: flex; align-items: center; gap: 1rem; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.08em; color: var(--ink-2); width: 100%; }
-  .ks-rail { flex: 1; height: 2px; background: var(--rule); position: relative; overflow: hidden; }
-  .ks-fill { position: absolute; inset: 0; background: var(--leaf); transform-origin: left; transform: scaleX(0); }
-
   /* ── CTA ── */
   .kc { text-align: center; padding: clamp(6rem, 12vw, 10rem) 0 clamp(4rem, 8vw, 6rem); }
   .kc-inner { display: flex; flex-direction: column; align-items: center; }
@@ -378,12 +219,9 @@ const floaters: [string, number, number, number, number, number][] = [
   .kc-actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 2.25rem; flex-wrap: wrap; }
 
   /* Indic scripts need more line height and less tracking */
-  :global(.indic) .kh-title, :global(.indic) .kw-name, :global(.indic) .ks-name, :global(.indic) .kb-w, :global(.indic) .kc-title { letter-spacing: 0; line-height: 1.25; }
+  :global(.indic) .kh-title, :global(.indic) .kb-w, :global(.indic) .kc-title { letter-spacing: 0; line-height: 1.25; }
   :global(.indic) .kh-title { font-size: clamp(3rem, 8.2vw, 8rem); }
   :global(.indic) .kh-line { padding: 0.2em 0 0.25em; margin: -0.2em 0 -0.25em; }
-  :global(.indic) .kw-name { font-size: clamp(2.4rem, 5.4vw, 5rem); }
-  :global(.indic) .kw-num { transform: translateY(-1.2em); }
-  :global(.indic) .ks-name { font-size: clamp(2.6rem, 5.4vw, 4.8rem); }
   :global(.indic) .kh-sub { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
 
   /* ── Small screens: stack, no pinning ── */
@@ -395,16 +233,6 @@ const floaters: [string, number, number, number, number, number][] = [
     .fl:nth-child(2), .fl:nth-child(3), .fl:nth-child(4), .fl:nth-child(9), .fl:nth-child(10), .fl:nth-child(11) { display: none; }
     .kh-cue { display: none; }
     .kh-foot { position: absolute; }
-    .kw-pin { height: auto; min-height: 0; padding: clamp(4rem, 12vw, 6rem) 0; }
-    .kw-grid { grid-template-columns: 1fr; }
-    .kw-media { justify-self: center; width: min(100%, 380px); order: -1; }
-    .kw-dots { right: 50%; top: auto; bottom: -1.5rem; transform: translateX(50%); grid-auto-flow: column; }
-    .kw-names { margin-top: 1rem; }
-    .kw-lines { min-height: 8rem; }
-    .ks-pin { height: auto; min-height: 0; padding: 4.5rem 0; }
-    .ks-track { flex-direction: column; width: auto; padding: 0 clamp(1.25rem, 5vw, 5rem); gap: 4rem; }
-    .ks-step { width: auto; grid-template-columns: 1fr; padding-right: 0; }
-    .ks-bar { display: none; }
   }
   @media (max-width: 600px) {
     .kh-foot { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
@@ -414,9 +242,5 @@ const floaters: [string, number, number, number, number, number][] = [
   @media (prefers-reduced-motion: reduce) {
     .kh-cue-dot { animation: none; }
     .kh-foot, .kh-cue { bottom: clamp(4.5rem, 9vw, 8.5rem); }
-    .ks-pin { height: auto; min-height: 0; padding: 5rem 0; }
-    .ks-track { flex-wrap: wrap; width: auto; padding: 0 clamp(1.25rem, 5vw, 5rem); row-gap: 5rem; }
-    .ks-step { width: 50%; grid-template-columns: 1fr; padding-right: clamp(1.5rem, 4vw, 4rem); }
-    .ks-bar { display: none; }
   }
 </style>

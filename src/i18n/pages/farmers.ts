@@ -3,6 +3,7 @@ import type { Lang } from '../index';
 type Feature = { title: string; text: string; alt: string; points: string[] };
 
 const en = {
+  short: ['Book services', 'Track costs', 'Community', 'Your FPC', 'Sell produce'],
   meta: {
     title: 'Farmwork for Farmers | Book Labour, Machinery & Inputs',
     description: 'Find and book farm labour, tractors, machinery and agricultural inputs, track farm costs, connect with your farming community and FPC, and sell your produce with one click.',
@@ -57,6 +58,7 @@ const en = {
 export type FarmersT = typeof en;
 
 const hi: FarmersT = {
+  short: ['सेवाएँ बुक करें', 'खर्च का हिसाब', 'किसान समुदाय', 'आपका एफपीसी', 'उपज बेचें'],
   meta: {
     title: 'किसानों के लिए फार्मवर्क | मज़दूर, मशीनें और कृषि सामग्री बुक करें',
     description: 'खेती के लिए मज़दूर, ट्रैक्टर, मशीनें और कृषि सामग्री ढूँढें और बुक करें, खेती का खर्च दर्ज करें, किसान समुदाय और अपने एफपीसी से जुड़ें, और एक क्लिक में अपनी उपज बेचें।',
@@ -109,6 +111,7 @@ const hi: FarmersT = {
 };
 
 const mr: FarmersT = {
+  short: ['सेवा बुक करा', 'खर्चाचा हिशोब', 'शेतकरी समुदाय', 'तुमची एफपीसी', 'माल विका'],
   meta: {
     title: 'शेतकऱ्यांसाठी फार्मवर्क | मजूर, यंत्रे आणि कृषी निविष्ठा बुक करा',
     description: 'शेतीसाठी मजूर, ट्रॅक्टर, यंत्रे आणि कृषी निविष्ठा शोधा व बुक करा, शेतीखर्चाचा हिशोब ठेवा, शेतकरी समुदाय व तुमच्या एफपीसीशी जोडलेले राहा, आणि एका क्लिकवर तुमचा शेतमाल विका.',
@@ -161,6 +164,7 @@ const mr: FarmersT = {
 };
 
 const or: FarmersT = {
+  short: ['ସେବା ବୁକ୍ କରନ୍ତୁ', 'ଖର୍ଚ୍ଚର ହିସାବ', 'କୃଷକ ସମାଜ', 'ଆପଣଙ୍କ ଏଫପିସି', 'ଫସଲ ବିକ୍ରି'],
   meta: {
     title: 'କୃଷକଙ୍କ ପାଇଁ ଫାର୍ମୱର୍କ | ଶ୍ରମିକ, ଯନ୍ତ୍ରପାତି ଓ କୃଷି ସାମଗ୍ରୀ ବୁକ୍ କରନ୍ତୁ',
     description: 'ଚାଷ ପାଇଁ ଶ୍ରମିକ, ଟ୍ରାକ୍ଟର, ଯନ୍ତ୍ରପାତି ଓ କୃଷି ସାମଗ୍ରୀ ଖୋଜି ବୁକ୍ କରନ୍ତୁ, ଚାଷ ଖର୍ଚ୍ଚର ହିସାବ ରଖନ୍ତୁ, କୃଷକ ସମୁଦାୟ ଓ ଆପଣଙ୍କ ଏଫପିସି ସହ ଯୋଡ଼ି ହୁଅନ୍ତୁ, ଏବଂ ଗୋଟିଏ କ୍ଲିକରେ ଫସଲ ବିକ୍ରି କରନ୍ତୁ।',

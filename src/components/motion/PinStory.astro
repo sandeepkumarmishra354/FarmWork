@@ -1,0 +1,149 @@
+---
+/**
+ * PinStory — a list of big names that stays in place while you scroll through it.
+ * Each step swaps the line of text and the picture. On small screens (and with
+ * reduced motion) it becomes tabs you tap. Put your own picture in the "media"
+ * slot to keep one image for every step.
+ */
+import { getPath } from '../../utils/paths';
+
+export interface Item { name: string; line: string; img?: string; screen?: boolean; href?: string; svg?: string }
+export interface Props { kicker?: string; items: Item[]; link?: string; tone?: 'dark' | 'light'; wave?: boolean; id?: string; numbered?: boolean }
+const { kicker, items, link, tone = 'dark', wave = false, id, numbered = true } = Astro.props;
+const hasMedia = Astro.slots.has('media');
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+// Longest name, so the list can size itself to stay on one line per name
+const longest = Math.max(...items.map((it) => it.name.length));
+---
+
+<section class:list={['ps', `ps-${tone}`, { 'has-wave': wave }]} id={id} data-pin-story style={`--n:${items.length};--len:${longest}`}>
+  {wave && (
+    <svg class="ps-wave" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 60C240 0 480 0 720 60s480 60 720 0 480-60 720 0 480 60 720 0V120H0Z" />
+    </svg>
+  )}
+  <div class="ps-pin">
+    <div class="container ps-grid">
+      <div class="ps-left">
+        {kicker && <p class="eyebrow ps-kicker">{kicker}</p>}
+        <ol class="ps-names">
+          {items.map((it, i) => (
+            <li>
+              <button type="button" class:list={['ps-name', { 'is-on': i === 0 }]}>
+                {numbered && <span class="ps-num">{pad(i)}</span>}{it.name}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div class="ps-lines">
+          {items.map((it, i) => (
+            <div class:list={['ps-line', { 'is-on': i === 0 }]}>
+              <p>{it.line}</p>
+              {it.href && link && <a href={it.href} class="ps-go">{link} <span class="arr">→</span></a>}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class:list={['ps-media', { 'is-slot': hasMedia }]}>
+        {hasMedia ? <slot name="media" /> : items.map((it, i) => (
+          <figure class:list={['ps-fig', { 'is-on': i === 0, 'is-screen': it.screen, 'is-icon': it.svg }]}>
+            {it.img && <img src={getPath(it.img)} alt="" loading={i ? 'lazy' : 'eager'} />}
+            {it.svg && <svg class="ps-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={it.svg} />}
+          </figure>
+        ))}
+        <div class="ps-dots" aria-hidden="true">{items.map((_, i) => <i class:list={{ 'is-on': i === 0 }} />)}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, reduceMotion, scrollToTarget } from '../../scripts/motion';
+
+  document.querySelectorAll<HTMLElement>('[data-pin-story]').forEach((root) => {
+    const sets = ['.ps-name', '.ps-line', '.ps-fig', '.ps-dots i'].map((s) => [...root.querySelectorAll<HTMLElement>(s)]);
+    const n = sets[0].length;
+    let cur = 0;
+    const show = (i: number) => {
+      if (i === cur) return;
+      cur = i;
+      sets.forEach((set) => set.forEach((el, k) => el.classList.toggle('is-on', k === i)));
+    };
+    let st: ScrollTrigger | null = null;
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 861px)', () => {
+      if (reduceMotion) return;
+      st = ScrollTrigger.create({
+        trigger: root, start: 'top top', end: `+=${(n - 1) * 70 + 30}%`, pin: root.querySelector('.ps-pin'),
+        onUpdate: (s) => show(Math.min(n - 1, Math.floor(s.progress * n * 0.9999))),
+      });
+      return () => { st = null; };
+    });
+    sets[0].forEach((b, i) => b.addEventListener('click', () => {
+      if (st) scrollToTarget(st.start + (st.end - st.start) * ((i + 0.5) / n));
+      else show(i);
+    }));
+    const wave = root.querySelector('.ps-wave');
+    if (wave && !reduceMotion) {
+      gsap.fromTo(wave, { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: root, start: 'top bottom', end: 'top top', scrub: true } });
+    }
+  });
+</script>
+
+<style>
+  .ps { position: relative; z-index: 5; --fg: var(--ink); --dim: rgba(21, 33, 27, 0.14); --dim-h: rgba(21, 33, 27, 0.35); --on: var(--leaf); --body: var(--ink-2); --bg: var(--paper); background: var(--bg); color: var(--fg); }
+  .ps-dark { --fg: var(--cream); --dim: rgba(247, 244, 237, 0.16); --dim-h: rgba(247, 244, 237, 0.4); --on: var(--wheat); --body: rgba(247, 244, 237, 0.82); --bg: var(--forest); }
+  .ps-wave { position: absolute; left: 0; bottom: calc(100% - 2px); width: 200%; height: clamp(40px, 7vw, 110px); display: block; fill: var(--bg); }
+  .ps-pin { min-height: 100svh; display: flex; align-items: center; padding: 5.5rem 0 3rem; }
+  .ps-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; width: 100%; }
+  .ps-dark .ps-kicker { color: var(--wheat-2); }
+  .ps-names { list-style: none; padding: 0; margin: 1.25rem 0 1.75rem; }
+  .ps-name {
+    all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 0.9rem;
+    font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.04em; line-height: 1.04;
+    font-size: min(clamp(2.4rem, 6.2vw, 5.8rem), calc((100svh - 20rem) / var(--n) / 1.08), calc(min(52vw, 640px) / var(--len) * 1.9));
+    white-space: nowrap;
+    color: var(--dim); transition: color 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+  }
+  .ps-name:hover { color: var(--dim-h); }
+  .ps-name.is-on { color: var(--on); transform: translateX(0.25em); }
+  .ps-name:focus-visible { outline: 2px solid var(--on); outline-offset: 6px; border-radius: 6px; }
+  .ps-num { font-family: var(--font-body); font-size: 0.8rem; letter-spacing: 0.1em; font-weight: 600; color: var(--dim-h); align-self: flex-start; margin-top: 0.6em; }
+  .ps-lines { display: grid; }
+  .ps-line { grid-area: 1 / 1; max-width: 30rem; opacity: 0; transform: translateY(-10px); transition: opacity 0.2s, transform 0.3s; pointer-events: none; }
+  .ps-line.is-on { opacity: 1; transform: none; pointer-events: auto; transition: opacity 0.5s 0.18s, transform 0.7s 0.18s var(--ease-out); }
+  .ps-line p { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.45; color: var(--body); margin-bottom: 1rem; }
+  .ps-go { color: var(--on); font-weight: 600; display: inline-flex; gap: 0.4rem; }
+  .ps-light .ps-go { color: var(--leaf); }
+  .ps-go .arr { transition: transform 0.3s var(--ease-out); }
+  .ps-go:hover .arr { transform: translateX(5px); }
+  .ps-media { position: relative; aspect-ratio: 4 / 5; width: min(100%, 440px); justify-self: end; }
+  .ps-media.is-slot { aspect-ratio: auto; width: 100%; }
+  .ps-media.is-slot .ps-dots { display: none; }
+  .ps-fig { position: absolute; inset: 0; margin: 0; border-radius: 999px 999px 18px 18px; overflow: hidden; background: var(--paper-3); clip-path: inset(100% 0 0 0 round 999px 999px 18px 18px); transition: clip-path 1s var(--ease-out); }
+  .ps-fig.is-on { clip-path: inset(0 0 0 0 round 999px 999px 18px 18px); z-index: 1; }
+  .ps-fig img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); transition: transform 1.4s var(--ease-out); }
+  .ps-fig.is-on img { transform: scale(1); }
+  .ps-fig.is-screen { background: #6f8f4a; }
+  .ps-fig.is-screen img { object-fit: contain; }
+  .ps-fig.is-icon { background: var(--leaf); display: grid; place-items: center; }
+  .ps-fig:nth-child(3n + 2).is-icon { background: var(--wheat); }
+  .ps-fig:nth-child(3n + 3).is-icon { background: var(--soil); }
+  .ps-icon { width: 46%; height: auto; fill: none; stroke: var(--cream); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transform: scale(0.7) rotate(-8deg); transition: transform 1.2s var(--ease-out); }
+  .ps-fig:nth-child(3n + 2) .ps-icon { stroke: var(--forest); }
+  .ps-fig.is-on .ps-icon { transform: none; }
+  .ps-dots { position: absolute; right: -1.75rem; top: 50%; transform: translateY(-50%); display: grid; gap: 0.5rem; }
+  .ps-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); transition: background 0.4s, transform 0.4s; }
+  .ps-dots i.is-on { background: var(--on); transform: scale(1.5); }
+
+  :global(.indic) .ps-name { letter-spacing: 0; line-height: 1.3; font-size: min(clamp(2rem, 4.8vw, 4.4rem), calc((100svh - 20rem) / var(--n) / 1.32), calc(min(52vw, 640px) / var(--len) * 2.3)); }
+
+  @media (max-width: 860px) {
+    .ps-pin { min-height: 0; padding: clamp(4rem, 12vw, 6rem) 0; }
+    .ps-grid { grid-template-columns: 1fr; }
+    .ps-media { justify-self: center; width: min(100%, 380px); order: -1; }
+    .ps-media.is-slot { width: 100%; }
+    .ps-dots { right: 50%; top: auto; bottom: -1.5rem; transform: translateX(50%); grid-auto-flow: column; }
+    .ps-name, :global(.indic) .ps-name { font-size: min(clamp(1.9rem, 8vw, 2.8rem), calc(80vw / var(--len) * 1.9)); white-space: normal; }
+  }
+</style>
