@@ -3,10 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { getPath } from '../utils/paths';
 import AppBand from '../components/ui/AppBand.astro';
 import { PLAY_STORE_URL } from '../data/app';
-import GroundLine from '../components/ui/GroundLine.astro';
 import HeroScene from '../components/ui/HeroScene.astro';
-import SeasonStrip from '../components/ui/SeasonStrip.astro';
-import Stamp from '../components/ui/Stamp.astro';
 import Sprout from '../components/ui/Sprout.astro';
 import { langFromUrl, href } from '../i18n';
 import { ui } from '../i18n/ui';
@@ -16,100 +13,146 @@ const lang = langFromUrl(Astro.url);
 const t = HOME[lang];
 const u = ui(lang);
 const go = (p: string) => href(lang, p);
-const propMeta = [
-  { href: '/farmers', img: '/media/img-6.jpeg' },
-  { href: '/service-providers', img: '/media/mechanization.jpeg' },
-  { href: '/fpc', img: '/media/img-5.jpeg' },
+
+const worlds = [
+  { href: '/farmers', img: '/media/img-6.jpeg', tone: 'wheat' },
+  { href: '/service-providers', img: '/media/mechanization.jpeg', tone: 'leaf' },
+  { href: '/fpc', img: '/media/img-5.jpeg', tone: 'sage' },
 ];
-const groundImgs = ['/media/img-2.jpeg', '/media/img-1.jpeg', '/media/img-3.jpeg', '/media/img-4.jpeg'];
+const stepImgs = ['/media/input-partner.png', '/media/img-4.jpeg', '/media/img-2.jpeg', '/media/img-7.jpeg'];
+
+// Things that drift around the hero and scatter as you scroll: [kind, left %, top %, size px, depth, rotate]
+const floaters: [string, number, number, number, number, number][] = [
+  ['leaf', 6, 22, 64, 1.4, -20], ['wheat', 44, 12, 92, 0.8, 16], ['seed', 30, 70, 26, 1.8, 30],
+  ['drop', 56, 80, 30, 1.2, 0], ['leaf', 92, 16, 52, 1.1, 140], ['wheat', 95, 62, 110, 1.6, -18],
+  ['seed', 82, 88, 22, 2, -40], ['sprout', 14, 84, 70, 1.3, 0], ['seed', 60, 30, 18, 2.2, 10],
+  ['leaf', 50, 56, 40, 1.9, 60], ['drop', 20, 46, 22, 1.5, 0],
+];
 ---
 
 <Layout title={t.meta.title} description={t.meta.description} canonicalPath="/" pageType="WebPage" keywords={t.meta.keywords}>
 
-  <!-- ── HERO ─────────────────────────────────────────────── -->
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow fade-up">{t.hero.eyebrow}</p>
-        <h1 class="display fade-up delay-1">{t.hero.h1[0]}<em class="italic-accent">{t.hero.h1[1]}</em></h1>
-        <p class="lede fade-up delay-2">{t.hero.lede}</p>
-        <div class="hero-actions fade-up delay-3">
-          <a href={PLAY_STORE_URL} class="btn" target="_blank" rel="noopener">
-            {t.hero.getApp}
-            <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-          </a>
-          <a href={go('/fpc')} class="btn btn-ghost">{t.hero.fpc}</a>
-        </div>
+  <!-- ── HERO: zoom into the field ───────────────────────── -->
+  <section class="kh" data-kh>
+    <div class="kh-stage">
+      <h1 class="kh-title" data-nosplit>
+        <span class="kh-line kh-l1"><span class="kh-in">{t.hero.lines[0]}</span></span>
+        <span class="kh-line kh-l2"><em class="italic-accent kh-in">{t.hero.lines[1]}</em></span>
+      </h1>
+
+      <div class="kh-arch-wrap" data-kh-arch>
+        <div class="arch kh-arch"><HeroScene /></div>
       </div>
 
-      <div class="hero-media fade-up delay-2">
-        <div class="arch hero-arch">
-          <HeroScene />
-        </div>
-        <Stamp class="hero-stamp" />
+      <div class="kh-float" aria-hidden="true">
+        {floaters.map(([kind, x, y, s, depth, r]) => (
+          <span class="fl" data-depth={depth} style={`left:${x}%;top:${y}%;width:${s}px;--r:${r}deg`}>
+            {kind === 'leaf' && <svg viewBox="0 0 40 60"><path d="M20 58C6 44 2 26 20 2c18 24 14 42 0 56Z" fill="#4E8A3A"/><path d="M20 56V10" stroke="#2F6B33" stroke-width="1.6" fill="none"/></svg>}
+            {kind === 'wheat' && <svg viewBox="0 0 40 100"><path d="M20 98V30" stroke="#B9862E" stroke-width="2" fill="none"/>{[0,1,2,3,4,5].map((i) => <><ellipse cx="14" cy={36 + i * 9} rx="5" ry="8" transform={`rotate(-28 14 ${36 + i * 9})`} fill="#D9A440"/><ellipse cx="26" cy={32 + i * 9} rx="5" ry="8" transform={`rotate(28 26 ${32 + i * 9})`} fill="#EBC877"/></>)}<ellipse cx="20" cy="22" rx="4.5" ry="8" fill="#D9A440"/></svg>}
+            {kind === 'seed' && <svg viewBox="0 0 20 28"><ellipse cx="10" cy="14" rx="8" ry="12" fill="#6B4426"/><path d="M10 4c-3 6-3 14 0 20" stroke="#8a5c36" stroke-width="1.4" fill="none"/></svg>}
+            {kind === 'drop' && <svg viewBox="0 0 20 28"><path d="M10 2C6 10 2 14 2 19a8 8 0 0 0 16 0c0-5-4-9-8-17Z" fill="#7FB3C8"/><ellipse cx="7" cy="18" rx="2" ry="3" fill="#fff" opacity=".55"/></svg>}
+            {kind === 'sprout' && <svg viewBox="0 0 60 60"><path d="M30 58V30" stroke="#2F6B33" stroke-width="3" fill="none"/><path d="M30 34C18 34 8 26 8 12c14 0 22 8 22 22Z" fill="#4E8A3A"/><path d="M30 30c0-12 8-20 22-20 0 12-10 20-22 20Z" fill="#6FA650"/></svg>}
+          </span>
+        ))}
       </div>
+
+      <div class="kh-foot">
+        <p class="kh-sub">{t.hero.sub}</p>
+        <a href={PLAY_STORE_URL} class="btn" target="_blank" rel="noopener">
+          {t.hero.getApp}
+          <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+        </a>
+      </div>
+      <a href="#worlds" class="kh-cue" aria-label={t.hero.scroll}>
+        <svg width="22" height="34" viewBox="0 0 22 34" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="20" height="32" rx="10"/><path class="kh-cue-dot" d="M11 8v6" stroke-linecap="round"/></svg>
+      </a>
     </div>
-
-    <GroundLine class="hero-field" />
   </section>
 
-  <SeasonStrip />
-
-  <!-- ── THREE PROPOSITIONS ────────────────────────────────── -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div data-reveal>
-          <p class="eyebrow">{t.props.eyebrow}</p>
-          <h2 class="h-xl">{t.props.h2[0]}<em class="italic-accent">{t.props.h2[1]}</em></h2>
+  <!-- ── THREE WORLDS: pinned, rises over the hero on a wave ── -->
+  <section class="kw" id="worlds" data-kw>
+    <svg class="kw-wave" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 60C240 0 480 0 720 60s480 60 720 0 480-60 720 0 480 60 720 0V120H0Z" fill="#0A1D17"/>
+    </svg>
+    <div class="kw-pin">
+      <div class="container kw-grid">
+        <div class="kw-left">
+          <p class="eyebrow kw-kicker">{t.worlds.kicker}</p>
+          <ol class="kw-names">
+            {t.worlds.items.map((w, i) => (
+              <li>
+                <button type="button" class:list={['kw-name', { 'is-on': i === 0 }]} data-i={i}>
+                  <span class="kw-num">0{i + 1}</span>{w.name}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div class="kw-lines">
+            {t.worlds.items.map((w, i) => (
+              <div class:list={['kw-line', { 'is-on': i === 0 }]} data-i={i}>
+                <p>{w.line}</p>
+                <a href={go(worlds[i].href)} class="kw-go">{t.worlds.explore} <span class="arr">→</span></a>
+              </div>
+            ))}
+          </div>
         </div>
-        <p class="lede" data-reveal style="--d:120ms">{t.props.lede}</p>
+        <div class="kw-media">
+          {worlds.map((w, i) => (
+            <figure class:list={['kw-fig', `tone-${w.tone}`, { 'is-on': i === 0 }]} data-i={i}>
+              <img src={getPath(w.img)} alt="" loading={i ? 'lazy' : 'eager'} />
+            </figure>
+          ))}
+          <div class="kw-dots" aria-hidden="true">{worlds.map((_, i) => <i class:list={{ 'is-on': i === 0 }} />)}</div>
+        </div>
       </div>
+    </div>
+  </section>
 
-      <div class="props">
-        {t.props.items.map((p, i) => (
-          <a href={go(propMeta[i].href)} class="prop" data-reveal style={`--d:${i * 120}ms`}>
-            <figure class="prop-img"><img src={getPath(propMeta[i].img)} alt={p.alt} loading="lazy" /></figure>
-            <p class="prop-k"><span class="ledger-num">{String(i + 1).padStart(2, '0')}</span></p>
-            <h3>{p.title}</h3>
-            {p.sub && <p class="prop-sub">({p.sub})</p>}
-            <p class="prop-text">{p.text}</p>
-            <ul class="prop-tags">{p.tags.map((tag) => <li>{tag}</li>)}</ul>
-            <span class="prop-go">{t.props.explore} <span class="arr">→</span></span>
-          </a>
+  <!-- ── WORD BANDS: move with your scroll ────────────────── -->
+  <section class="kb" aria-hidden="true" data-kb>
+    <div class="kb-band kb-a"><div class="kb-track" data-dir="-1">
+      {[0, 1, 2].map(() => t.bands.a.map((w) => <><span class="kb-w">{w}</span><Sprout class="kb-ico" /></>))}
+    </div></div>
+    <div class="kb-band kb-b"><div class="kb-track" data-dir="1">
+      {[0, 1, 2].map(() => t.bands.b.map((w) => <><span class="kb-w">{w}</span><span class="kb-dot" /></>))}
+    </div></div>
+  </section>
+
+  <!-- ── A SEASON: horizontal scroll ──────────────────────── -->
+  <section class="ks" data-ks>
+    <div class="ks-pin">
+      <p class="eyebrow ks-kicker container">{t.season.kicker}</p>
+      <div class="ks-track">
+        {t.season.steps.map((s, i) => (
+          <article class="ks-step">
+            <span class="ks-num">0{i + 1}</span>
+            <div class="ks-text">
+              <h3 class="ks-name">{s.name}</h3>
+              <p class="ks-line">{s.line}</p>
+            </div>
+            <figure class="ks-photo" style={`--tilt:${[-4, 3, -2, 4][i]}deg`}>
+              <img src={getPath(stepImgs[i])} alt="" loading="lazy" />
+            </figure>
+          </article>
         ))}
+      </div>
+      <div class="ks-bar container" aria-hidden="true">
+        <span class="ks-cur">01</span>
+        <span class="ks-rail"><i class="ks-fill"></i></span>
+        <span>04</span>
       </div>
     </div>
   </section>
 
   <AppBand />
 
-  <!-- ── ON THE GROUND ────────────────────────────────────── -->
-  <section class="section bg-paper-2 ground">
-    <div class="container">
-      <div class="section-head">
-        <div data-reveal>
-          <p class="eyebrow">{t.ground.eyebrow}</p>
-          <h2 class="h-xl">{t.ground.h2[0]}<em class="italic-accent">{t.ground.h2[1]}</em></h2>
-        </div>
-        <p class="lede" data-reveal style="--d:120ms">{t.ground.lede}</p>
-      </div>
-
-      <div class="ground-grid">
-        {t.ground.figs.map(([alt, cap], i) => (
-          <figure class={`g${i + 1}`} data-reveal="wipe" style={i ? `--d:${i * 120}ms` : undefined}><img src={getPath(groundImgs[i])} alt={alt} loading="lazy" /><figcaption>{cap}</figcaption></figure>
-        ))}
-      </div>
-    </div>
-  </section>
-
   <!-- ── CTA ──────────────────────────────────────────────── -->
-  <section class="section cta">
-    <div class="container cta-inner">
-      <Sprout class="cta-sprout" />
-      <h2 class="display cta-title" data-reveal>{t.cta.h2[0]}<em class="italic-accent">{t.cta.h2[1]}</em></h2>
-      <p class="lede" data-reveal style="--d:100ms">{t.cta.lede}</p>
-      <div class="cta-actions" data-reveal style="--d:200ms">
+  <section class="kc">
+    <div class="container kc-inner">
+      <Sprout class="kc-sprout" />
+      <h2 class="display kc-title">{t.cta.h2[0]}<em class="italic-accent">{t.cta.h2[1]}</em></h2>
+      <p class="lede" data-reveal>{t.cta.lede}</p>
+      <div class="kc-actions" data-reveal style="--d:120ms">
         <a href={go('/contact')} class="btn">
           {u.getInTouch}
           <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
@@ -120,128 +163,260 @@ const groundImgs = ['/media/img-2.jpeg', '/media/img-1.jpeg', '/media/img-3.jpeg
   </section>
 </Layout>
 
+<script>
+  import { gsap, ScrollTrigger, reduceMotion, scrollToTarget } from '../scripts/motion';
+
+  const mm = gsap.matchMedia();
+  const desktop = '(min-width: 861px)';
+
+  /* ── Hero ── */
+  const kh = document.querySelector<HTMLElement>('[data-kh]')!;
+  const lines = kh.querySelectorAll<HTMLElement>('.kh-in');
+  const floats = [...kh.querySelectorAll<HTMLElement>('.fl')];
+  const arch = kh.querySelector<HTMLElement>('[data-kh-arch]')!;
+
+  if (!reduceMotion) {
+    // Intro
+    gsap.from(lines, { yPercent: 115, rotate: 3, duration: 1.3, ease: 'expo.out', stagger: 0.12, delay: 0.15 });
+    gsap.from(arch, { y: 80, scale: 0.86, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.25 });
+    gsap.from(floats, { scale: 0, opacity: 0, duration: 1, ease: 'back.out(1.6)', stagger: 0.05, delay: 0.5 });
+    gsap.from('.kh-foot > *, .kh-cue', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.7 });
+
+    // Idle drift
+    floats.forEach((f, i) => {
+      gsap.to(f.firstElementChild, { y: '+=' + (8 + (i % 3) * 5), rotate: (i % 2 ? 1 : -1) * 8, duration: 2.6 + (i % 4) * 0.5, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    });
+
+    // Pointer parallax
+    const moves = floats.map((f) => ({ x: gsap.quickTo(f, 'x', { duration: 1.2, ease: 'power3' }), y: gsap.quickTo(f, 'y', { duration: 1.2, ease: 'power3' }), d: Number(f.dataset.depth) }));
+    const ax = gsap.quickTo(arch, 'rotateY', { duration: 1.2, ease: 'power3' });
+    const ay = gsap.quickTo(arch, 'rotateX', { duration: 1.2, ease: 'power3' });
+    kh.addEventListener('pointermove', (e) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+      moves.forEach((m) => { m.x(nx * 60 * m.d); m.y(ny * 50 * m.d); });
+      ax(nx * 10); ay(-ny * 8);
+    });
+
+    // Scroll: lines part, things scatter, we zoom into the field
+    mm.add(desktop, () => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: kh, start: 'top top', end: '+=110%', scrub: 0.6, pin: '.kh-stage' } });
+      tl.to('.kh-l1', { xPercent: -40, opacity: 0, ease: 'power2.in' }, 0)
+        .to('.kh-l2', { xPercent: 40, opacity: 0, ease: 'power2.in' }, 0)
+        .to('.kh-foot, .kh-cue', { opacity: 0, y: -30 }, 0)
+        .to(floats, { x: (i) => (Number(floats[i].style.left.replace('%', '')) - 50) * 14, y: (i) => (Number(floats[i].style.top.replace('%', '')) - 50) * 10, scale: (i) => 1 + Number(floats[i].dataset.depth) * 0.6, rotate: '+=120', opacity: 0, ease: 'power1.in' }, 0)
+        .to(arch, { xPercent: () => -(arch.getBoundingClientRect().left + arch.offsetWidth / 2 - innerWidth / 2) / arch.offsetWidth * 100, scale: 4.2, ease: 'power2.in' }, 0);
+    });
+    mm.add('(max-width: 860px)', () => {
+      gsap.to(floats, { y: (i) => -60 * Number(floats[i].dataset.depth), ease: 'none', scrollTrigger: { trigger: kh, start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to(arch, { scale: 1.12, ease: 'none', scrollTrigger: { trigger: kh, start: 'top top', end: 'bottom top', scrub: true } });
+    });
+  }
+
+  /* ── Three worlds ── */
+  const kw = document.querySelector<HTMLElement>('[data-kw]')!;
+  const names = [...kw.querySelectorAll<HTMLElement>('.kw-name')];
+  const wl = [...kw.querySelectorAll<HTMLElement>('.kw-line')];
+  const figs = [...kw.querySelectorAll<HTMLElement>('.kw-fig')];
+  const dots = [...kw.querySelectorAll<HTMLElement>('.kw-dots i')];
+  let cur = 0;
+  const show = (i: number) => {
+    if (i === cur) return;
+    cur = i;
+    [names, wl, figs, dots].forEach((set) => set.forEach((el, k) => el.classList.toggle('is-on', k === i)));
+  };
+  let pinST: ScrollTrigger | null = null;
+  mm.add(desktop, () => {
+    if (reduceMotion) return;
+    pinST = ScrollTrigger.create({
+      trigger: kw, start: 'top top', end: '+=200%', pin: '.kw-pin', scrub: true,
+      onUpdate: (self) => show(Math.min(2, Math.floor(self.progress * 2.999))),
+    });
+    return () => { pinST = null; };
+  });
+  names.forEach((n, i) => n.addEventListener('click', () => {
+    if (pinST) scrollToTarget(pinST.start + (pinST.end - pinST.start) * ((i + 0.5) / 3));
+    else show(i);
+  }));
+  if (!reduceMotion) {
+    gsap.fromTo('.kw-wave', { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: kw, start: 'top bottom', end: 'top top', scrub: true } });
+  }
+
+  /* ── Word bands ── */
+  if (!reduceMotion) {
+    document.querySelectorAll<HTMLElement>('.kb-track').forEach((tr) => {
+      const dir = Number(tr.dataset.dir);
+      gsap.fromTo(tr, { xPercent: dir < 0 ? 0 : -33.333 }, {
+        xPercent: dir < 0 ? -33.333 : 0, ease: 'none',
+        scrollTrigger: { trigger: '[data-kb]', start: 'top bottom', end: 'bottom top', scrub: 0.4 },
+      });
+    });
+    // Lean into fast scrolling
+    const skew = gsap.quickTo('.kb-band', 'skewX', { duration: 0.5, ease: 'power3' });
+    ScrollTrigger.create({ trigger: '[data-kb]', start: 'top bottom', end: 'bottom top', onUpdate: (s) => skew(gsap.utils.clamp(-8, 8, s.getVelocity() / -300)) });
+  }
+
+  /* ── Season: horizontal ── */
+  const ks = document.querySelector<HTMLElement>('[data-ks]')!;
+  const track = ks.querySelector<HTMLElement>('.ks-track')!;
+  const fill = ks.querySelector<HTMLElement>('.ks-fill')!;
+  const curEl = ks.querySelector<HTMLElement>('.ks-cur')!;
+  mm.add(desktop, () => {
+    if (reduceMotion) return;
+    const dist = () => track.scrollWidth - innerWidth;
+    const tween = gsap.to(track, {
+      x: () => -dist(), ease: 'none',
+      scrollTrigger: {
+        trigger: ks, start: 'top top', end: () => '+=' + dist(), pin: '.ks-pin', scrub: 0.5, invalidateOnRefresh: true,
+        onUpdate: (s) => { fill.style.transform = `scaleX(${s.progress})`; curEl.textContent = '0' + (1 + Math.min(3, Math.floor(s.progress * 3.999))); },
+      },
+    });
+    ks.querySelectorAll<HTMLElement>('.ks-photo img').forEach((img) => {
+      gsap.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: img.parentElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+    });
+    ks.querySelectorAll<HTMLElement>('.ks-num').forEach((n) => {
+      gsap.from(n, { yPercent: 60, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: n, containerAnimation: tween, start: 'left 90%', end: 'left 50%', scrub: true } });
+    });
+  });
+</script>
+
 <style>
-  .hero {
-    position: relative;
-    padding-top: clamp(7rem, 12vw, 9.5rem);
-    overflow: hidden;
+  /* ── Hero ── */
+  .kh { position: relative; }
+  .kh-stage {
+    position: relative; height: 100svh; min-height: 620px; overflow: hidden;
+    display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center;
+    padding: 6rem clamp(1.25rem, 5vw, 5rem) 2rem; gap: 2rem;
   }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: clamp(2rem, 5vw, 5rem);
-    align-items: center;
-    position: relative;
-    z-index: 2;
+  .kh-title {
+    position: relative; z-index: 2; margin: 0;
+    font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.045em;
+    font-size: clamp(3.6rem, 10.5vw, 10.5rem); line-height: 0.9; color: var(--ink);
   }
-  .hero-copy .display { margin-bottom: 1.25rem; }
-  .hero-actions { display: flex; gap: 0.75rem; margin-top: 2.25rem; flex-wrap: wrap; }
+  .kh-line { display: block; overflow: hidden; padding: 0.06em 0 0.12em; margin: -0.06em 0 -0.12em; }
+  .kh-in { display: inline-block; }
+  .kh-l2 { padding-left: 0.6em; }
+  .kh-l2 .italic-accent { color: var(--leaf); }
+  .kh-arch-wrap { position: relative; z-index: 1; justify-self: center; width: min(100%, 400px); perspective: 900px; transform-origin: 50% 55%; will-change: transform; }
+  .kh-arch { aspect-ratio: 4 / 5.2; box-shadow: 0 40px 80px -40px rgba(10, 29, 23, 0.55); transform-style: preserve-3d; }
+  .kh-float { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .fl { position: absolute; display: block; transform: rotate(var(--r)); }
+  .fl > svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 12px rgba(10, 29, 23, 0.18)); }
+  .kh-foot { position: absolute; left: clamp(1.25rem, 5vw, 5rem); bottom: clamp(1.5rem, 4vh, 2.75rem); z-index: 4; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+  .kh-sub { font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--soil); max-width: 18em; }
+  .kh-cue { position: absolute; right: clamp(1.25rem, 5vw, 5rem); bottom: clamp(1.5rem, 4vh, 2.75rem); z-index: 4; color: var(--ink); }
+  .kh-cue-dot { animation: cue 1.8s var(--ease-out) infinite; }
+  @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(9px); opacity: 0; } 100% { opacity: 0; } }
 
-  .hero-media { position: relative; justify-self: end; width: min(100%, 470px); }
-  .hero-arch { aspect-ratio: 4 / 5.2; box-shadow: 0 30px 60px -30px rgba(10, 29, 23, 0.45); }
-  .hero-tag {
-    position: absolute;
-    right: 1rem;
-    bottom: 1rem;
-    font-size: 0.78rem;
-    font-weight: 500;
-    background: rgba(244, 239, 228, 0.92);
-    padding: 0.35rem 0.65rem;
-    border-radius: 6px;
+  /* ── Worlds ── */
+  .kw { position: relative; z-index: 5; background: var(--forest); color: var(--cream); margin-top: -1px; }
+  .kw-wave { position: absolute; left: 0; bottom: calc(100% - 2px); width: 200%; height: clamp(40px, 7vw, 110px); display: block; }
+  .kw-pin { height: 100svh; min-height: 640px; display: flex; align-items: center; }
+  .kw-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; width: 100%; }
+  .kw-kicker { color: var(--wheat-2); }
+  .kw-names { list-style: none; padding: 0; margin: 1.5rem 0 2rem; }
+  .kw-name {
+    all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 1rem;
+    font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.04em;
+    font-size: clamp(2.8rem, 7vw, 6.4rem); line-height: 1.02; color: rgba(247, 244, 237, 0.16);
+    transition: color 0.6s var(--ease-out), transform 0.6s var(--ease-out);
   }
-  .hero-media :global(.hero-stamp) { position: absolute; left: -56px; bottom: 12%; z-index: 3; }
-  :global(.hero-field) { margin-top: clamp(2.5rem, 5vw, 4rem); position: relative; z-index: 1; }
+  .kw-name:hover { color: rgba(247, 244, 237, 0.4); }
+  .kw-name.is-on { color: var(--wheat); transform: translateX(0.25em); }
+  .kw-name:focus-visible { outline: 2px solid var(--wheat); outline-offset: 6px; border-radius: 6px; }
+  .kw-num { font-family: var(--font-body); font-size: 0.85rem; letter-spacing: 0.1em; font-weight: 600; color: rgba(247, 244, 237, 0.45); transform: translateY(-1.6em); }
+  .kw-lines { position: relative; min-height: 6.5rem; }
+  .kw-line { position: absolute; inset: 0 auto auto 0; max-width: 30rem; opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.6s var(--ease-out); pointer-events: none; }
+  .kw-line.is-on { opacity: 1; transform: none; pointer-events: auto; }
+  .kw-line p { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.45; color: rgba(247, 244, 237, 0.82); margin-bottom: 1rem; }
+  .kw-go { color: var(--wheat-2); font-weight: 600; display: inline-flex; gap: 0.4rem; }
+  .kw-go .arr { transition: transform 0.3s var(--ease-out); }
+  .kw-go:hover .arr { transform: translateX(5px); }
+  .kw-media { position: relative; aspect-ratio: 4 / 5; width: min(100%, 440px); justify-self: end; }
+  .kw-fig { position: absolute; inset: 0; margin: 0; border-radius: 999px 999px 18px 18px; overflow: hidden; clip-path: inset(100% 0 0 0 round 999px 999px 18px 18px); transition: clip-path 1s var(--ease-out); }
+  .kw-fig.is-on { clip-path: inset(0 0 0 0 round 999px 999px 18px 18px); z-index: 1; }
+  .kw-fig img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); transition: transform 1.4s var(--ease-out); }
+  .kw-fig.is-on img { transform: scale(1); }
+  .kw-dots { position: absolute; right: -1.75rem; top: 50%; transform: translateY(-50%); display: grid; gap: 0.5rem; }
+  .kw-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(247, 244, 237, 0.25); transition: background 0.4s, transform 0.4s; }
+  .kw-dots i.is-on { background: var(--wheat); transform: scale(1.5); }
 
-  .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
-  .prop { display: flex; flex-direction: column; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
-  .prop-img { margin: 0 0 1.5rem; aspect-ratio: 4 / 4.4; border-radius: 999px 999px 16px 16px; overflow: hidden; background: var(--paper-3); }
-  .prop-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .prop:hover .prop-img img { transform: scale(1.05); }
-  .prop-k { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem; color: var(--soil); }
-  .prop h3 { font-size: clamp(1.5rem, 2.2vw, 1.95rem); font-weight: 560; line-height: 1.12; transition: color 0.25s; }
-  .prop:hover h3 { color: var(--leaf); }
-  .prop-sub { font-size: 0.9rem; color: var(--soil); margin-top: 0.4rem; }
-  .prop-text { color: var(--ink-2); line-height: 1.55; margin: 0.85rem 0 1.25rem; flex: 1; }
-  .prop-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
-  .prop-tags li { font-size: 0.8rem; padding: 0.3rem 0.65rem; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); }
-  .prop-go { font-weight: 600; display: inline-flex; gap: 0.4rem; }
-  .prop-go .arr { transition: transform 0.3s var(--ease-out); }
-  .prop:hover .prop-go .arr { transform: translateX(5px); }
+  /* ── Bands ── */
+  .kb { position: relative; z-index: 4; padding: clamp(4rem, 8vw, 7rem) 0; overflow: hidden; background: var(--paper); }
+  .kb-band { white-space: nowrap; padding: 0.9rem 0; will-change: transform; }
+  .kb-a { background: var(--wheat); color: var(--forest); transform-origin: center; rotate: -3deg; position: relative; z-index: 1; }
+  .kb-b { background: var(--leaf); color: var(--cream); rotate: 2deg; margin-top: -0.6rem; }
+  .kb-track { display: inline-flex; align-items: center; gap: clamp(1.25rem, 2.5vw, 2.5rem); will-change: transform; }
+  .kb-w { font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.03em; font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: 1.15; }
+  .kb-track :global(.kb-ico) { width: clamp(34px, 4vw, 52px); height: auto; flex: none; }
+  .kb-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--wheat); flex: none; }
 
-  .ground-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr 0.9fr;
-    grid-template-rows: 260px 260px;
-    gap: 1rem;
+  /* ── Season ── */
+  .ks { position: relative; background: var(--paper-2); overflow: hidden; }
+  .ks-pin { height: 100svh; min-height: 640px; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.5rem, 3vh, 2.5rem); padding: 5.5rem 0 2rem; }
+  .ks-track { display: flex; width: max-content; padding-left: clamp(1.25rem, 5vw, 5rem); will-change: transform; }
+  .ks-step { position: relative; width: min(78vw, 1050px); flex: none; display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding-right: clamp(3rem, 8vw, 8rem); }
+  .ks-num {
+    position: absolute; left: -0.06em; top: -0.42em; z-index: 0;
+    font-family: var(--font-heading); font-weight: 700; font-size: clamp(8rem, 20vw, 17rem); line-height: 1;
+    color: transparent; -webkit-text-stroke: 2px rgba(47, 107, 51, 0.28); letter-spacing: -0.06em; pointer-events: none;
   }
-  .ground-grid figure { position: relative; margin: 0; overflow: hidden; border-radius: 14px; background: var(--paper-3); }
-  .ground-grid img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .ground-grid figure.is-in:hover img { transform: scale(1.04); }
-  .ground-grid figcaption {
-    position: absolute; left: 0.85rem; bottom: 0.85rem;
-    font-size: 0.78rem; font-weight: 500;
-    background: rgba(244, 239, 228, 0.92); padding: 0.3rem 0.6rem; border-radius: 6px;
-  }
-  .g1 { grid-row: span 2; border-radius: 999px 999px 14px 14px !important; }
-  .g2 { grid-column: span 2; }
-  .g4 { }
+  .ks-text { position: relative; z-index: 1; padding-top: clamp(4rem, 10vw, 8rem); }
+  .ks-name { font-size: clamp(3rem, 7vw, 6rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1; color: var(--forest); margin-bottom: 1rem; }
+  .ks-line { font-size: clamp(1.1rem, 1.6vw, 1.4rem); line-height: 1.45; color: var(--ink-2); max-width: 22rem; }
+  .ks-photo { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: var(--cream); padding: 12px 12px 46px; box-shadow: 0 30px 60px -30px rgba(10, 29, 23, 0.45); transform: rotate(var(--tilt)); }
+  .ks-photo img { width: 116%; max-width: none; margin-left: -8%; height: 100%; object-fit: cover; border-radius: 4px; }
+  .ks-bar { display: flex; align-items: center; gap: 1rem; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.08em; color: var(--ink-2); width: 100%; }
+  .ks-rail { flex: 1; height: 2px; background: var(--rule); position: relative; overflow: hidden; }
+  .ks-fill { position: absolute; inset: 0; background: var(--leaf); transform-origin: left; transform: scaleX(0); }
 
-  .cta { text-align: center; padding-top: clamp(5rem, 10vw, 8rem); }
-  .cta-inner { display: flex; flex-direction: column; align-items: center; }
-  :global(.cta-sprout) { margin-bottom: 1.5rem; }
-  .cta-title { max-width: 12em; margin-bottom: 1.25rem; }
-  .cta .lede { margin: 0 auto; }
-  .cta-actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 2.25rem; flex-wrap: wrap; }
+  /* ── CTA ── */
+  .kc { text-align: center; padding: clamp(6rem, 12vw, 10rem) 0 clamp(4rem, 8vw, 6rem); }
+  .kc-inner { display: flex; flex-direction: column; align-items: center; }
+  :global(.kc-sprout) { margin-bottom: 1.5rem; }
+  .kc-title { max-width: 11em; margin-bottom: 1.25rem; font-size: clamp(3.2rem, 8.5vw, 8rem); line-height: 0.95; }
+  .kc .lede { margin: 0 auto; }
+  .kc-actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 2.25rem; flex-wrap: wrap; }
 
-  @media (max-width: 960px) {
-    .props { grid-template-columns: 1fr; max-width: 560px; }
-  }
-  @media (max-width: 900px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero-media { justify-self: center; width: min(100%, 420px); }
-    .hero-media :global(.hero-stamp) { left: -14px; bottom: -36px; }
-    :global(.hero-field) { margin-top: 3.5rem; }
-    .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
-  .prop { display: flex; flex-direction: column; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
-  .prop-img { margin: 0 0 1.5rem; aspect-ratio: 4 / 4.4; border-radius: 999px 999px 16px 16px; overflow: hidden; background: var(--paper-3); }
-  .prop-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .prop:hover .prop-img img { transform: scale(1.05); }
-  .prop-k { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem; color: var(--soil); }
-  .prop h3 { font-size: clamp(1.5rem, 2.2vw, 1.95rem); font-weight: 560; line-height: 1.12; transition: color 0.25s; }
-  .prop:hover h3 { color: var(--leaf); }
-  .prop-sub { font-size: 0.9rem; color: var(--soil); margin-top: 0.4rem; }
-  .prop-text { color: var(--ink-2); line-height: 1.55; margin: 0.85rem 0 1.25rem; flex: 1; }
-  .prop-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
-  .prop-tags li { font-size: 0.8rem; padding: 0.3rem 0.65rem; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); }
-  .prop-go { font-weight: 600; display: inline-flex; gap: 0.4rem; }
-  .prop-go .arr { transition: transform 0.3s var(--ease-out); }
-  .prop:hover .prop-go .arr { transform: translateX(5px); }
+  /* Indic scripts need more line height and less tracking */
+  :global(.indic) .kh-title, :global(.indic) .kw-name, :global(.indic) .ks-name, :global(.indic) .kb-w, :global(.indic) .kc-title { letter-spacing: 0; line-height: 1.25; }
+  :global(.indic) .kh-title { font-size: clamp(3rem, 8.2vw, 8rem); }
+  :global(.indic) .kh-line { padding: 0.2em 0 0.25em; margin: -0.2em 0 -0.25em; }
+  :global(.indic) .kw-name { font-size: clamp(2.4rem, 5.4vw, 5rem); }
+  :global(.indic) .kw-num { transform: translateY(-1.2em); }
+  :global(.indic) .ks-name { font-size: clamp(2.6rem, 5.4vw, 4.8rem); }
+  :global(.indic) .kh-sub { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
 
-  .ground-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 220px 220px; }
-    .g1 { grid-row: span 2; }
-    .g2 { grid-column: span 1; }
-    .g4 { grid-column: span 2; }
+  /* ── Small screens: stack, no pinning ── */
+  @media (max-width: 860px) {
+    .kh-stage { grid-template-columns: 1fr; height: auto; min-height: 100svh; align-content: start; padding-top: 6.5rem; padding-bottom: 7rem; gap: 1.75rem; }
+    .kh-arch-wrap { width: min(78%, 340px); }
+    .kh-l2 { padding-left: 0.3em; }
+    .fl { transform: rotate(var(--r)) scale(0.6); }
+    .fl:nth-child(2), .fl:nth-child(3), .fl:nth-child(4), .fl:nth-child(9), .fl:nth-child(10), .fl:nth-child(11) { display: none; }
+    .kh-cue { display: none; }
+    .kh-foot { position: absolute; }
+    .kw-pin { height: auto; min-height: 0; padding: clamp(4rem, 12vw, 6rem) 0; }
+    .kw-grid { grid-template-columns: 1fr; }
+    .kw-media { justify-self: center; width: min(100%, 380px); order: -1; }
+    .kw-dots { right: 50%; top: auto; bottom: -1.5rem; transform: translateX(50%); grid-auto-flow: column; }
+    .kw-names { margin-top: 1rem; }
+    .kw-lines { min-height: 8rem; }
+    .ks-pin { height: auto; min-height: 0; padding: 4.5rem 0; }
+    .ks-track { flex-direction: column; width: auto; padding: 0 clamp(1.25rem, 5vw, 5rem); gap: 4rem; }
+    .ks-step { width: auto; grid-template-columns: 1fr; padding-right: 0; }
+    .ks-bar { display: none; }
   }
   @media (max-width: 600px) {
-    .hero-actions .btn, .cta-actions .btn { width: 100%; }
-    .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); }
-  .prop { display: flex; flex-direction: column; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
-  .prop-img { margin: 0 0 1.5rem; aspect-ratio: 4 / 4.4; border-radius: 999px 999px 16px 16px; overflow: hidden; background: var(--paper-3); }
-  .prop-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .prop:hover .prop-img img { transform: scale(1.05); }
-  .prop-k { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem; color: var(--soil); }
-  .prop h3 { font-size: clamp(1.5rem, 2.2vw, 1.95rem); font-weight: 560; line-height: 1.12; transition: color 0.25s; }
-  .prop:hover h3 { color: var(--leaf); }
-  .prop-sub { font-size: 0.9rem; color: var(--soil); margin-top: 0.4rem; }
-  .prop-text { color: var(--ink-2); line-height: 1.55; margin: 0.85rem 0 1.25rem; flex: 1; }
-  .prop-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
-  .prop-tags li { font-size: 0.8rem; padding: 0.3rem 0.65rem; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); }
-  .prop-go { font-weight: 600; display: inline-flex; gap: 0.4rem; }
-  .prop-go .arr { transition: transform 0.3s var(--ease-out); }
-  .prop:hover .prop-go .arr { transform: translateX(5px); }
-
-  .ground-grid { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 240px; }
-    .g1 { grid-row: span 1; border-radius: 14px !important; }
-    .g4 { grid-column: span 1; }
+    .kh-foot { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+    .kh-foot .btn { width: 100%; }
+    .kc-actions .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kh-cue-dot { animation: none; }
+    .kh-foot, .kh-cue { bottom: clamp(4.5rem, 9vw, 8.5rem); }
+    .ks-pin { height: auto; min-height: 0; padding: 5rem 0; }
+    .ks-track { flex-wrap: wrap; width: auto; padding: 0 clamp(1.25rem, 5vw, 5rem); row-gap: 5rem; }
+    .ks-step { width: 50%; grid-template-columns: 1fr; padding-right: clamp(1.5rem, 4vw, 4rem); }
+    .ks-bar { display: none; }
   }
 </style>

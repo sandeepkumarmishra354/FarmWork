@@ -91,6 +91,9 @@ const scriptFont = FONTS[lang];
     </div>
 
     <script>
+      import '../scripts/motion';
+    </script>
+    <script>
       // Scroll reveal: [data-reveal] animates in, [data-observe] just gets .is-in
       const targets = document.querySelectorAll<HTMLElement>('[data-reveal], [data-observe]');
       if ('IntersectionObserver' in window) {

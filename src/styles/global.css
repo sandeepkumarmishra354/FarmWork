@@ -410,3 +410,11 @@ html[lang='or-IN'] {
 .indic .eyebrow { letter-spacing: 0.02em; font-size: 0.9rem; }
 .indic body { line-height: 1.7; }
 .indic .fw-drawer-link.is-active .lbl, .indic .cps-number.hl { font-style: normal; }
+
+/* ── Motion: word masks for heading reveals (scripts/motion.ts) ── */
+.sw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.12em 0.02em 0.14em; margin: -0.12em -0.02em -0.14em; }
+.swi { display: inline-block; will-change: transform; }
+.indic .sw { padding: 0.28em 0.04em 0.3em; margin: -0.28em -0.04em -0.3em; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
