@@ -48,8 +48,7 @@ const tilts = [-4, 3, -2, 4, -3, 2];
     const fill = root.querySelector<HTMLElement>('.hs-fill')!;
     const cur = root.querySelector<HTMLElement>('.hs-cur')!;
     const n = track.children.length;
-    gsap.matchMedia().add('(min-width: 861px)', () => {
-      if (reduceMotion) return;
+    if (!reduceMotion) {
       root.classList.add('is-live');
       const dist = () => Math.max(0, track.scrollWidth - innerWidth);
       const tween = gsap.to(track, {
@@ -65,8 +64,7 @@ const tilts = [-4, 3, -2, 4, -3, 2];
       root.querySelectorAll<HTMLElement>('.hs-num').forEach((el) => {
         gsap.from(el, { yPercent: 60, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: el, containerAnimation: tween, start: 'left 90%', end: 'left 50%', scrub: true } });
       });
-      return () => root.classList.remove('is-live');
-    });
+    }
   });
 </script>
 
@@ -106,6 +104,14 @@ const tilts = [-4, 3, -2, 4, -3, 2];
   @media (max-width: 860px) {
     .hs-step { grid-template-columns: 1fr; }
     .hs-photo { width: min(100%, 420px); }
+    /* Sliding on a phone: one step per screen width */
+    .hs.is-live .hs-pin { height: 100svh; min-height: 0; padding: 4.75rem 0 1.25rem; gap: 1rem; }
+    .hs.is-live .hs-step, .hs.is-live .hs-step.no-img { width: 86vw; padding-right: 1.5rem; gap: 1.25rem; }
+    .hs.is-live .hs-num { font-size: 6.5rem; }
+    .hs.is-live .hs-text { padding-top: 3.6rem; }
+    .hs.is-live .hs-name { font-size: clamp(1.9rem, 8.5vw, 2.6rem); margin-bottom: 0.5rem; }
+    .hs.is-live .hs-line { font-size: 1rem; }
+    .hs.is-live .hs-photo { width: 100%; max-height: 34svh; aspect-ratio: auto; height: 34svh; padding: 8px 8px 30px; }
   }
 
   :global(.indic) .hs-name { letter-spacing: 0; line-height: 1.3; font-size: clamp(2.1rem, 4.4vw, 4rem); }

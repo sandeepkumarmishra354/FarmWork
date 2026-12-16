@@ -110,8 +110,6 @@ const floaters: [string, number, number, number, number, number][] = [
 <script>
   import { gsap, ScrollTrigger, reduceMotion } from '../scripts/motion';
 
-  const mm = gsap.matchMedia();
-  const desktop = '(min-width: 861px)';
 
   /* ── Hero ── */
   const kh = document.querySelector<HTMLElement>('[data-kh]')!;
@@ -142,18 +140,12 @@ const floaters: [string, number, number, number, number, number][] = [
     });
 
     // Scroll: lines part, things scatter, we zoom into the field
-    mm.add(desktop, () => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: kh, start: 'top top', end: '+=110%', scrub: 0.6, pin: '.kh-stage' } });
-      tl.to('.kh-l1', { xPercent: -40, opacity: 0, ease: 'power2.in' }, 0)
-        .to('.kh-l2', { xPercent: 40, opacity: 0, ease: 'power2.in' }, 0)
-        .to('.kh-foot, .kh-cue', { opacity: 0, y: -30 }, 0)
-        .to(floats, { x: (i) => (Number(floats[i].style.left.replace('%', '')) - 50) * 14, y: (i) => (Number(floats[i].style.top.replace('%', '')) - 50) * 10, scale: (i) => 1 + Number(floats[i].dataset.depth) * 0.6, rotate: '+=120', opacity: 0, ease: 'power1.in' }, 0)
-        .to(arch, { xPercent: () => -(arch.getBoundingClientRect().left + arch.offsetWidth / 2 - innerWidth / 2) / arch.offsetWidth * 100, scale: 4.2, ease: 'power2.in' }, 0);
-    });
-    mm.add('(max-width: 860px)', () => {
-      gsap.to(floats, { y: (i) => -60 * Number(floats[i].dataset.depth), ease: 'none', scrollTrigger: { trigger: kh, start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to(arch, { scale: 1.12, ease: 'none', scrollTrigger: { trigger: kh, start: 'top top', end: 'bottom top', scrub: true } });
-    });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: kh, start: 'top top', end: () => (innerWidth < 861 ? '+=80%' : '+=110%'), scrub: 0.6, pin: '.kh-stage', invalidateOnRefresh: true } });
+    tl.to('.kh-l1', { xPercent: -40, opacity: 0, ease: 'power2.in' }, 0)
+      .to('.kh-l2', { xPercent: 40, opacity: 0, ease: 'power2.in' }, 0)
+      .to('.kh-foot, .kh-cue', { opacity: 0, y: -30 }, 0)
+      .to(floats, { x: (i) => (Number(floats[i].style.left.replace('%', '')) - 50) * (innerWidth < 861 ? 6 : 14), y: (i) => (Number(floats[i].style.top.replace('%', '')) - 50) * 10, scale: (i) => 1 + Number(floats[i].dataset.depth) * 0.6, rotate: '+=120', opacity: 0, ease: 'power1.in' }, 0)
+      .to(arch, { xPercent: () => -(arch.getBoundingClientRect().left + arch.offsetWidth / 2 - innerWidth / 2) / arch.offsetWidth * 100, scale: () => Math.max(4.2, (innerHeight / arch.offsetHeight) * 1.6), ease: 'power2.in' }, 0);
   }
 
   /* ── Word bands ── */
@@ -226,8 +218,8 @@ const floaters: [string, number, number, number, number, number][] = [
 
   /* ── Small screens: stack, no pinning ── */
   @media (max-width: 860px) {
-    .kh-stage { grid-template-columns: 1fr; height: auto; min-height: 100svh; align-content: start; padding-top: 6.5rem; padding-bottom: 7rem; gap: 1.75rem; }
-    .kh-arch-wrap { width: min(78%, 340px); }
+    .kh-stage { grid-template-columns: 1fr; height: 100svh; min-height: 560px; align-content: start; padding-top: 6rem; padding-bottom: 7rem; gap: 1.5rem; }
+    .kh-arch-wrap { width: min(70%, 320px, 37svh); }
     .kh-l2 { padding-left: 0.3em; }
     .fl { transform: rotate(var(--r)) scale(0.6); }
     .fl:nth-child(2), .fl:nth-child(3), .fl:nth-child(4), .fl:nth-child(9), .fl:nth-child(10), .fl:nth-child(11) { display: none; }

@@ -70,15 +70,13 @@ const longest = Math.max(...items.map((it) => it.name.length));
       sets.forEach((set) => set.forEach((el, k) => el.classList.toggle('is-on', k === i)));
     };
     let st: ScrollTrigger | null = null;
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 861px)', () => {
-      if (reduceMotion) return;
+    if (!reduceMotion) {
+      root.classList.add('is-live');
       st = ScrollTrigger.create({
         trigger: root, start: 'top top', end: `+=${(n - 1) * 70 + 30}%`, pin: root.querySelector('.ps-pin'),
         onUpdate: (s) => show(Math.min(n - 1, Math.floor(s.progress * n * 0.9999))),
       });
-      return () => { st = null; };
-    });
+    }
     sets[0].forEach((b, i) => b.addEventListener('click', () => {
       if (st) scrollToTarget(st.start + (st.end - st.start) * ((i + 0.5) / n));
       else show(i);
@@ -145,5 +143,19 @@ const longest = Math.max(...items.map((it) => it.name.length));
     .ps-media.is-slot { width: 100%; }
     .ps-dots { right: 50%; top: auto; bottom: -1.5rem; transform: translateX(50%); grid-auto-flow: column; }
     .ps-name, :global(.indic) .ps-name { font-size: min(clamp(1.9rem, 8vw, 2.8rem), calc(80vw / var(--len) * 1.9)); white-space: normal; }
+
+    /* Pinned on a phone: everything has to fit one screen */
+    .ps.is-live .ps-pin { height: 100svh; min-height: 0; padding: 4.75rem 0 1.25rem; }
+    .ps.is-live .ps-grid { gap: 1.1rem; align-content: center; height: 100%; }
+    .ps.is-live .ps-media { width: min(56vw, 25svh); }
+    .ps.is-live .ps-dots { bottom: -1.1rem; }
+    .ps.is-live .ps-names { margin: 0.5rem 0 0.9rem; }
+    .ps.is-live .ps-name, :global(.indic) .ps.is-live .ps-name {
+      white-space: nowrap; line-height: 1.12;
+      font-size: min(clamp(1.6rem, 8.5vw, 3rem), calc(88vw / var(--len) * 1.85), calc((100svh - 25svh - 17rem) / var(--n) / 1.15));
+    }
+    :global(.indic) .ps.is-live .ps-name { line-height: 1.35; font-size: min(clamp(1.4rem, 6vw, 2.2rem), calc(88vw / var(--len) * 2.2), calc((100svh - 25svh - 17rem) / var(--n) / 1.4)); }
+    .ps.is-live .ps-num { margin-top: 0.3em; font-size: 0.7rem; }
+    .ps.is-live .ps-line p { font-size: 1rem; margin-bottom: 0.5rem; }
   }
 </style>

@@ -8,6 +8,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
+// Phones resize the viewport when the address bar hides or shows; don't re-measure for that.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
