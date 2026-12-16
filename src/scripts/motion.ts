@@ -99,8 +99,15 @@ if (!reduceMotion) {
     });
   });
 
-  // Fonts change line breaks; re-measure once they are in.
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  // Sections that stay in place are set up by separate scripts, in no fixed order.
+  // Re-measure them top to bottom once everything is set up, and again once fonts
+  // (which change line breaks) and images are in, so each one starts and ends
+  // where it should.
+  const settle = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', settle, { once: true });
+  else setTimeout(settle, 0);
+  document.fonts?.ready.then(settle);
+  window.addEventListener('load', settle, { once: true });
 }
 
 // In-page anchors use the smooth scroller.
