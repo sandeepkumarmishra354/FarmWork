@@ -31,7 +31,7 @@ const tabsData = [
     title: 'Input Partner',
     hi: 'दुकान',
     description: 'Digitise your store — record sales, track balances, and reach more farmers.',
-    image: getPath('/media/input-partner.png'),
+    image: getPath('/media/input-shop.jpg'),
     caption: 'A village agri-input store',
     bullets: [
       'Record all sales digitally — no more manual registers.',

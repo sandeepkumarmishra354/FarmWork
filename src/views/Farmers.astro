@@ -9,7 +9,7 @@ import { FARMERS } from '../i18n/pages/farmers';
 
 const t = FARMERS[langFromUrl(Astro.url)];
 const media = [
-  { img: '/media/mechanization.jpeg' },
+  { img: '/media/field-cutter.jpg' },
   { img: '/media/app/expenses.jpg', screen: true },
   { img: '/media/farmers.jpeg' },
   { img: '/media/img-5.jpeg' },
@@ -18,7 +18,7 @@ const media = [
 ---
 
 <Layout title={t.meta.title} description={t.meta.description} canonicalPath="/farmers" pageType="WebPage" keywords={t.meta.keywords}>
-  <KHero eyebrow={t.hero.eyebrow} h1={t.hero.h1} img="/media/img-6.jpeg" alt={t.hero.alt}>
+  <KHero eyebrow={t.hero.eyebrow} h1={t.hero.h1} img="/media/farmer-tomato.jpg" alt={t.hero.alt}>
     <PlayStoreCTA />
   </KHero>
 

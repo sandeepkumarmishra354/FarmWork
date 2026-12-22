@@ -13,7 +13,7 @@ const en = {
     eyebrow: 'Farmwork for Farmers',
     h1: ['Everything your farm needs, ', 'one app away.'],
     lede: 'Access agricultural labour, machinery and local input services.',
-    alt: 'A farmer tending young crop rows',
+    alt: 'A farmer looking over his staked tomato field',
   },
   list: {
     eyebrow: 'What you can do',
@@ -68,7 +68,7 @@ const hi: FarmersT = {
     eyebrow: 'किसानों के लिए फार्मवर्क',
     h1: ['आपके खेत की हर ज़रूरत, ', 'बस एक ऐप में।'],
     lede: 'खेती के लिए मज़दूर, मशीनें और स्थानीय कृषि सामग्री सेवाएँ पाएँ।',
-    alt: 'नई फ़सल की कतारों की देखभाल करता किसान',
+    alt: 'सहारा दिए टमाटर के खेत को देखता किसान',
   },
   list: {
     eyebrow: 'आप क्या कर सकते हैं',
@@ -121,7 +121,7 @@ const mr: FarmersT = {
     eyebrow: 'शेतकऱ्यांसाठी फार्मवर्क',
     h1: ['तुमच्या शेताची प्रत्येक गरज, ', 'एकाच ॲपमध्ये.'],
     lede: 'शेतीसाठी मजूर, यंत्रे आणि स्थानिक कृषी निविष्ठा सेवा मिळवा.',
-    alt: 'नव्या पिकाच्या ओळींची निगा राखणारा शेतकरी',
+    alt: 'आधार दिलेल्या टोमॅटोच्या शेताकडे पाहणारा शेतकरी',
   },
   list: {
     eyebrow: 'तुम्ही काय करू शकता',
@@ -174,7 +174,7 @@ const or: FarmersT = {
     eyebrow: 'କୃଷକଙ୍କ ପାଇଁ ଫାର୍ମୱର୍କ',
     h1: ['ଆପଣଙ୍କ ଚାଷର ସବୁ ଆବଶ୍ୟକତା, ', 'ଗୋଟିଏ ଆପରେ।'],
     lede: 'ଚାଷ ପାଇଁ ଶ୍ରମିକ, ଯନ୍ତ୍ରପାତି ଓ ସ୍ଥାନୀୟ କୃଷି ସାମଗ୍ରୀ ସେବା ପାଆନ୍ତୁ।',
-    alt: 'ନୂଆ ଫସଲ ଧାଡ଼ିର ଯତ୍ନ ନେଉଥିବା କୃଷକ',
+    alt: 'ଖୁଣ୍ଟି ଦିଆଯାଇଥିବା ଟମାଟୋ ଜମିକୁ ଦେଖୁଥିବା କୃଷକ',
   },
   list: {
     eyebrow: 'ଆପଣ କ’ଣ କରିପାରିବେ',
