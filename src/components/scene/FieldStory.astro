@@ -13,23 +13,23 @@ import { HOME } from '../../i18n/pages/home';
 
 const t = HOME[langFromUrl(Astro.url)].story;
 const beats = [
-  { title: t.beats[0][0], line: t.beats[0][1], at: 0.1 },
+  { title: t.beats[0][0], line: t.beats[0][1], at: 0 },
   { title: t.beats[1][0], line: t.beats[1][1], at: 0.47 },
 ];
 // Crew: where each person stops in the field
 const crew = [
-  { x: 540, y: 770, s: 4, woman: true, saree: '#C2366F', border: '#D9A440', blouse: '#E07A2E', d: 0 },
-  { x: 690, y: 850, s: 4.6, wrap: '#E07A2E', kurta: '#F3EBDD', d: -1.3 },
-  { x: 840, y: 772, s: 4, woman: true, saree: '#3E8A55', border: '#E9C46A', blouse: '#C2366F', d: -0.7 },
-  { x: 985, y: 852, s: 4.6, woman: true, saree: '#E07A2E', border: '#B4532A', blouse: '#2E5FA3', d: -1.9 },
-  { x: 1110, y: 776, s: 4, wrap: '#D9A440', kurta: '#9FB37A', d: -0.4 },
+  { x: 520, y: 770, s: 4, woman: true, saree: '#C2366F', border: '#D9A440', blouse: '#E07A2E', d: 0 },
+  { x: 665, y: 850, s: 4.6, wrap: '#E07A2E', kurta: '#F3EBDD', d: -1.3 },
+  { x: 810, y: 772, s: 4, woman: true, saree: '#3E8A55', border: '#E9C46A', blouse: '#C2366F', d: -0.7 },
+  { x: 950, y: 852, s: 4.6, woman: true, saree: '#E07A2E', border: '#B4532A', blouse: '#2E5FA3', d: -1.9 },
+  { x: 1065, y: 776, s: 4, wrap: '#D9A440', kurta: '#9FB37A', d: -0.4 },
 ];
 const furrows = [640, 700, 770, 850];
 const sprouts = furrows.flatMap((y, r) => Array.from({ length: 16 }, (_, i) => ({ x: 360 + i * 58 + (r % 2) * 29, y, s: 1 + r * 0.3 })));
 ---
 
 <SceneFrame id="field-story" beats={beats} mode="bleed" bg="#DCE2C4">
-  <svg data-fit data-w="1600" data-h="900" data-min="660" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label={t.aria}>
+  <svg data-fit data-w="1600" data-h="900" data-min="560" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label={t.aria}>
     <defs>
       <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#DCE2C4" />

@@ -222,7 +222,9 @@ const floaters: [string, number, number, number, number, number][] = [
   /* ── Small screens: stack, no pinning ── */
   @media (max-width: 860px) {
     .kh-stage { grid-template-columns: 1fr; height: 100svh; min-height: 560px; align-content: start; padding-top: 6rem; padding-bottom: 7rem; gap: 1.5rem; }
-    .kh-arch-wrap { width: min(70%, 320px, 37svh); }
+    /* Arch height is capped by what the title and the bottom block leave, so short phones don't overlap */
+    .kh-arch-wrap { width: min(70%, 320px, calc((100svh - 24rem) / 1.3)); }
+    .kh-float { z-index: 1; }
     .kh-l2 { padding-left: 0.3em; }
     .fl { transform: rotate(var(--r)) scale(0.6); }
     .fl:nth-child(2), .fl:nth-child(3), .fl:nth-child(4), .fl:nth-child(9), .fl:nth-child(10), .fl:nth-child(11) { display: none; }

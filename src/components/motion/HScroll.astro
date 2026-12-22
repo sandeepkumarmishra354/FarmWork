@@ -48,7 +48,9 @@ const tilts = [-4, 3, -2, 4, -3, 2];
     const fill = root.querySelector<HTMLElement>('.hs-fill')!;
     const cur = root.querySelector<HTMLElement>('.hs-cur')!;
     const n = track.children.length;
-    if (!reduceMotion) {
+    // Text-only steps don't fill a phone screen, so there they stay a plain list.
+    const textOnly = !root.querySelector('.hs-photo') && matchMedia('(max-width: 860px)').matches;
+    if (!reduceMotion && !textOnly) {
       root.classList.add('is-live');
       const dist = () => Math.max(0, track.scrollWidth - innerWidth);
       const tween = gsap.to(track, {
@@ -104,6 +106,8 @@ const tilts = [-4, 3, -2, 4, -3, 2];
   @media (max-width: 860px) {
     .hs-step { grid-template-columns: 1fr; }
     .hs-photo { width: min(100%, 420px); }
+    .hs:not(.is-live) .hs-pin { padding: 3.5rem 0; }
+    .hs:not(.is-live) .hs-track { gap: 2.5rem; }
     /* Sliding on a phone: one step per screen width */
     .hs.is-live .hs-pin { height: 100svh; min-height: 0; padding: 4.75rem 0 1.25rem; gap: 1rem; }
     .hs.is-live .hs-step, .hs.is-live .hs-step.no-img { width: 86vw; padding-right: 1.5rem; gap: 1.25rem; }
