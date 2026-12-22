@@ -17,11 +17,15 @@ const en = {
     explore: "Explore",
     items: [
       { name: "Farmers", line: "Labour, machines and inputs, when the field needs them." },
-      { name: "Providers", line: "Run your crew, machines or shop — and grow it." },
+      { name: "Service providers", line: "Run your crew, machines or shop — and grow it." },
       { name: "FPCs", line: "Every member farmer, on one dashboard." },
     ],
   },
-  bands: { a: ["Labour", "Tractors", "Seeds", "Drones", "Fertiliser", "Harvest", "Market"], b: ["Book", "Grow", "Track", "Sell", "Book", "Grow", "Track"] },
+  story: {
+    aria: "Illustration: a farm crew walks into a ploughed field and plants it, then a tractor and a spraying drone arrive.",
+    beats: [["Book labour", "A trusted crew in your field, the day you need them."], ["Book machines & technology", "Tractors, rotavators and spray drones, booked by the hour."]],
+  },
+  bands: { a: ["Labour", "Machine", "Seeds & Fertilizers", "Harvest", "Technology"], b: ["Book", "Track", "Grow", "Sell", "Record"] },
   season: {
     kicker: "A season, in four steps.",
     steps: [
@@ -52,7 +56,11 @@ const hi: HomeT = {
       { name: "एफपीसी", line: "हर सदस्य किसान, एक डैशबोर्ड पर।" },
     ],
   },
-  bands: { a: ["मज़दूर", "ट्रैक्टर", "बीज", "ड्रोन", "खाद", "कटाई", "बाज़ार"], b: ["बुक करें", "उगाएँ", "हिसाब रखें", "बेचें", "बुक करें", "उगाएँ", "हिसाब रखें"] },
+  story: {
+    aria: "चित्र: मज़दूरों की टोली जुते हुए खेत में आकर बुवाई करती है, फिर ट्रैक्टर और छिड़काव ड्रोन आते हैं।",
+    beats: [["मज़दूर बुक करें", "भरोसेमंद टोली, जिस दिन ज़रूरत हो उसी दिन आपके खेत में।"], ["मशीन और तकनीक बुक करें", "ट्रैक्टर, रोटावेटर और छिड़काव ड्रोन, घंटे के हिसाब से।"]],
+  },
+  bands: { a: ["मज़दूर", "मशीन", "बीज और खाद", "कटाई", "तकनीक"], b: ["बुक करें", "नज़र रखें", "उगाएँ", "बेचें", "दर्ज करें"] },
   season: {
     kicker: "एक मौसम, चार कदम।",
     steps: [
@@ -81,7 +89,11 @@ const mr: HomeT = {
       { name: "एफपीसी", line: "प्रत्येक सभासद शेतकरी, एका डॅशबोर्डवर." },
     ],
   },
-  bands: { a: ["मजूर", "ट्रॅक्टर", "बियाणे", "ड्रोन", "खते", "कापणी", "बाजार"], b: ["बुक करा", "पिकवा", "हिशोब ठेवा", "विका", "बुक करा", "पिकवा", "हिशोब ठेवा"] },
+  story: {
+    aria: "चित्र: मजुरांची टोळी नांगरलेल्या शेतात येऊन लागवड करते, मग ट्रॅक्टर आणि फवारणी ड्रोन येतात.",
+    beats: [["मजूर बुक करा", "विश्वासू टोळी, गरज असेल त्याच दिवशी तुमच्या शेतात."], ["यंत्र आणि तंत्रज्ञान बुक करा", "ट्रॅक्टर, रोटाव्हेटर आणि फवारणी ड्रोन, तासाच्या हिशोबाने."]],
+  },
+  bands: { a: ["मजूर", "यंत्र", "बियाणे आणि खते", "कापणी", "तंत्रज्ञान"], b: ["बुक करा", "लक्ष ठेवा", "पिकवा", "विका", "नोंद ठेवा"] },
   season: {
     kicker: "एक हंगाम, चार पावले.",
     steps: [
@@ -110,7 +122,11 @@ const or: HomeT = {
       { name: "ଏଫପିସି", line: "ପ୍ରତ୍ୟେକ ସଦସ୍ୟ କୃଷକ, ଗୋଟିଏ ଡ୍ୟାସବୋର୍ଡରେ।" },
     ],
   },
-  bands: { a: ["ଶ୍ରମିକ", "ଟ୍ରାକ୍ଟର", "ବିହନ", "ଡ୍ରୋନ୍", "ସାର", "ଅମଳ", "ବଜାର"], b: ["ବୁକ୍ କରନ୍ତୁ", "ଚାଷ କରନ୍ତୁ", "ହିସାବ ରଖନ୍ତୁ", "ବିକ୍ରି କରନ୍ତୁ", "ବୁକ୍ କରନ୍ତୁ", "ଚାଷ କରନ୍ତୁ", "ହିସାବ ରଖନ୍ତୁ"] },
+  story: {
+    aria: "ଚିତ୍ର: ଶ୍ରମିକ ଦଳ ହଳ କରାଯାଇଥିବା ଜମିକୁ ଆସି ରୋପଣ କରନ୍ତି, ତା'ପରେ ଟ୍ରାକ୍ଟର ଓ ସ୍ପ୍ରେ ଡ୍ରୋନ୍ ଆସେ।",
+    beats: [["ଶ୍ରମିକ ବୁକ୍ କରନ୍ତୁ", "ଭରସାଯୋଗ୍ୟ ଦଳ, ଯେଉଁ ଦିନ ଦରକାର ସେହି ଦିନ ଆପଣଙ୍କ ଜମିରେ।"], ["ଯନ୍ତ୍ର ଓ ପ୍ରଯୁକ୍ତି ବୁକ୍ କରନ୍ତୁ", "ଟ୍ରାକ୍ଟର, ରୋଟାଭେଟର ଓ ସ୍ପ୍ରେ ଡ୍ରୋନ୍, ଘଣ୍ଟା ହିସାବରେ।"]],
+  },
+  bands: { a: ["ଶ୍ରମିକ", "ଯନ୍ତ୍ର", "ବିହନ ଓ ସାର", "ଅମଳ", "ପ୍ରଯୁକ୍ତି"], b: ["ବୁକ୍ କରନ୍ତୁ", "ନଜର ରଖନ୍ତୁ", "ଚାଷ କରନ୍ତୁ", "ବିକ୍ରି କରନ୍ତୁ", "ହିସାବ ରଖନ୍ତୁ"] },
   season: {
     kicker: "ଗୋଟିଏ ଋତୁ, ଚାରି ପାଦ।",
     steps: [

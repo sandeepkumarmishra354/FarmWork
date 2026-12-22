@@ -1,0 +1,124 @@
+---
+/**
+ * FieldStory — the home page's scroll story, right after the hero.
+ * A crew walks into a ploughed field and plants it ("Book labour"), then a tractor
+ * works the far strip and a drone sprays the young crop ("Book machines & technology").
+ */
+import SceneFrame from './SceneFrame.astro';
+import Worker from './Worker.astro';
+import Tractor from './Tractor.astro';
+import Drone from './Drone.astro';
+import { langFromUrl } from '../../i18n';
+import { HOME } from '../../i18n/pages/home';
+
+const t = HOME[langFromUrl(Astro.url)].story;
+const beats = [
+  { title: t.beats[0][0], line: t.beats[0][1], at: 0.1 },
+  { title: t.beats[1][0], line: t.beats[1][1], at: 0.47 },
+];
+// Crew: where each person stops in the field
+const crew = [
+  { x: 540, y: 770, s: 4, woman: true, saree: '#C2366F', border: '#D9A440', blouse: '#E07A2E', d: 0 },
+  { x: 690, y: 850, s: 4.6, wrap: '#E07A2E', kurta: '#F3EBDD', d: -1.3 },
+  { x: 840, y: 772, s: 4, woman: true, saree: '#3E8A55', border: '#E9C46A', blouse: '#C2366F', d: -0.7 },
+  { x: 985, y: 852, s: 4.6, woman: true, saree: '#E07A2E', border: '#B4532A', blouse: '#2E5FA3', d: -1.9 },
+  { x: 1110, y: 776, s: 4, wrap: '#D9A440', kurta: '#9FB37A', d: -0.4 },
+];
+const furrows = [640, 700, 770, 850];
+const sprouts = furrows.flatMap((y, r) => Array.from({ length: 16 }, (_, i) => ({ x: 360 + i * 58 + (r % 2) * 29, y, s: 1 + r * 0.3 })));
+---
+
+<SceneFrame id="field-story" beats={beats} mode="bleed" bg="#DCE2C4">
+  <svg data-fit data-w="1600" data-h="900" data-min="660" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label={t.aria}>
+    <defs>
+      <linearGradient id="fs-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#DCE2C4" />
+        <stop offset="1" stop-color="#F5EEDC" />
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="560" fill="url(#fs-sky)" />
+    <circle cx="1290" cy="300" r="64" fill="#EFC066" opacity="0.9" />
+    <g class="fs-clouds" fill="#FBF8F1" opacity="0.75">
+      <ellipse cx="300" cy="250" rx="90" ry="22" /><ellipse cx="360" cy="236" rx="60" ry="24" />
+      <ellipse cx="1050" cy="190" rx="110" ry="24" /><ellipse cx="1120" cy="176" rx="64" ry="24" />
+    </g>
+
+    <!-- Far hills and trees -->
+    <path d="M0 480 C200 440 380 460 560 472 C760 486 900 440 1100 450 C1300 460 1440 440 1600 456 L1600 540 L0 540Z" fill="#C3C291" />
+    <g fill="#7F8D55" transform="translate(0 -80)">
+      <circle cx="210" cy="560" r="26" /><circle cx="240" cy="550" r="32" /><circle cx="270" cy="562" r="22" /><rect x="238" y="570" width="6" height="26" fill="#6B4426" />
+      <circle cx="1380" cy="556" r="24" /><circle cx="1406" cy="546" r="30" /><rect x="1404" y="566" width="6" height="26" fill="#6B4426" />
+      <circle cx="760" cy="566" r="18" /><rect x="758" y="574" width="4" height="18" fill="#6B4426" />
+    </g>
+
+    <!-- Far strip the tractor works, and the ploughed field in front -->
+    <path d="M0 520 C400 512 1200 516 1600 510 L1600 606 L0 606Z" fill="#A3B46E" />
+    <g class="fs-till">
+      <rect x="380" y="540" width="1340" height="56" rx="6" fill="#7A5634" />
+      <path d="M380 558 H1720 M380 578 H1720" stroke="#5E3F24" stroke-width="3" />
+    </g>
+    <path d="M0 602 C400 596 1200 600 1600 594 L1600 900 L0 900Z" fill="#9C7A4E" />
+    <g stroke="#7E5E3A" stroke-width="5" stroke-linecap="round" fill="none">
+      {furrows.map((y) => <path d={`M0 ${y + 4} C500 ${y} 1100 ${y + 2} 1600 ${y - 4}`} />)}
+    </g>
+
+    <!-- Seedlings the crew plants -->
+    <g class="fs-crop">
+      {sprouts.map((p) => (
+        <g transform={`translate(${p.x} ${p.y}) scale(${p.s})`}>
+          <g class="fs-sprout">
+            <path d="M0 0 V-14" stroke="#2F6B33" stroke-width="2.2" />
+            <path class="fs-leaf" d="M0 -9 C-9 -9 -14 -15 -14 -22 C-5 -22 0 -16 0 -9Z" fill="#4E8A3A" />
+            <path class="fs-leaf" d="M0 -12 C0 -20 5 -25 13 -25 C13 -17 8 -12 0 -12Z" fill="#6FA650" />
+          </g>
+        </g>
+      ))}
+    </g>
+
+    <!-- Tractor with rotavator, driving in from the right -->
+    <g class="fs-tractor">
+      <Tractor implement="rotavator" transform="translate(0 598) scale(-2.3 2.3)" />
+    </g>
+
+    <!-- Crew -->
+    {crew.map((w) => (
+      <g class="fs-walker" data-x={w.x}>
+        <Worker transform={`translate(${w.x} ${w.y}) scale(${w.s})`} woman={w.woman} saree={w.saree} border={w.border} blouse={w.blouse} wrap={w.wrap} kurta={w.kurta} delay={w.d} />
+      </g>
+    ))}
+
+    <!-- Drone -->
+    <g class="fs-drone">
+      <Drone fall={60} transform="scale(4.2)" />
+    </g>
+  </svg>
+</SceneFrame>
+
+<script>
+  import { sceneStory } from '../../scripts/scene';
+
+  document.querySelectorAll<HTMLElement>('#field-story').forEach((root) => {
+    sceneStory(root, ({ tl, q, toggle }) => {
+      const walkers = q('.fs-walker');
+      // 1 — the crew walks in from the left and gets to work
+      walkers.forEach((w, i) => {
+        const s = 0.02 + i * 0.025;
+        tl.fromTo(w, { x: -1100 - i * 60 }, { x: 0, duration: 0.2, ease: 'power1.out' }, s);
+        toggle(w, 'is-walking', s, s + 0.19);
+        toggle(w, 'is-working', s + 0.2);
+      });
+      tl.fromTo(q('.fs-sprout'), { scale: 0, transformOrigin: '50% 100%' }, { scale: 1, duration: 0.05, ease: 'back.out(2)', stagger: { each: 0.0034, from: 'start' } }, 0.24);
+      tl.to(q('.fs-clouds'), { x: 160, duration: 1 }, 0);
+
+      // 2 — a tractor works the far strip, a drone sprays the young crop
+      tl.fromTo(q('.fs-tractor'), { x: 1950 }, { x: 820, duration: 0.3 }, 0.45);
+      toggle('.fs-tractor', 'is-moving', 0.45, 0.75);
+      tl.fromTo(q('.fs-till'), { scaleX: 0, transformOrigin: '100% 50%' }, { scaleX: 0.66, duration: 0.3 }, 0.47);
+            tl.fromTo(q('.fs-drone'), { x: 1800, y: 80 }, { x: 1180, y: 380, duration: 0.1, ease: 'power2.out' }, 0.56);
+      tl.to(q('.fs-drone'), { x: 700, y: 400, duration: 0.26, ease: 'sine.inOut' }, 0.66);
+      toggle('.fs-drone', 'is-spraying', 0.65, 0.93);
+      tl.to(q('.fs-sprout'), { scale: 1.45, duration: 0.03, stagger: { each: 0.0034, from: 'end' } }, 0.68);
+      tl.to(q('.fs-leaf'), { fill: '#3E7B32', duration: 0.2 }, 0.75);
+    }, { length: 360 });
+  });
+</script>

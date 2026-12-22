@@ -59,10 +59,10 @@ export default function Logo({
       {showWordmark && (
         <span
           style={{
-            fontFamily: "'Fraunces', Georgia, serif",
+            fontFamily: "'Figtree', system-ui, sans-serif",
             fontSize: wordmarkSize ?? `${Math.round(size * 0.62)}px`,
-            fontWeight: 700,
-            letterSpacing: '-0.035em',
+            fontWeight: 800,
+            letterSpacing: '-0.04em',
             lineHeight: 1,
             color: textColor,
           }}

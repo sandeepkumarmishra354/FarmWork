@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getPath } from '../utils/paths';
-import DashboardMock from '../components/ui/DashboardMock.astro';
+import FpcStory from '../components/scene/FpcStory.astro';
+import { ui } from '../i18n/ui';
 import PinStory from '../components/motion/PinStory.astro';
 import ScrubText from '../components/motion/ScrubText.astro';
 import { langFromUrl, href } from '../i18n';
@@ -9,6 +10,7 @@ import { FPC } from '../i18n/pages/fpc';
 
 const lang = langFromUrl(Astro.url);
 const t = FPC[lang];
+const brand = ui(lang).brand;
 const icons = [
   '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 13.7c2.9-.4 5.5 1.5 5.5 4.8"/>',
   '<path d="M12 21V10"/><path d="M12 14c-4 0-7-2.5-7-7 4 0 7 2.5 7 7Z"/><path d="M12 11c0-4 3-6.5 7-6.5 0 4.5-3 6.5-7 6.5Z"/><path d="M4 21h16"/>',
@@ -40,39 +42,42 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
           <a href="#capabilities" class="btn btn-ghost">{t.hero.six}</a>
         </div>
       </div>
-      <div class="fpc-dash-stage">
-        <div class="fpc-dash fade-up delay-3" data-dash>
-          <DashboardMock />
-        </div>
-      </div>
     </div>
   </section>
+
+  <FpcStory />
 
   <PinStory id="capabilities" kicker={t.caps.eyebrow} tone="dark" wave
     items={capabilities.map((c) => ({ name: c.title, line: c.text, svg: c.icon }))} />
 
-  <section class="section bg-forest on-dark loop">
+  <section class="section bg-forest on-dark sync" data-sync>
     <div class="container">
-      <h2 class="h-xl loop-title">{t.loop.h2[0]}<em class="italic-accent">{t.loop.h2[1]}</em></h2>
+      <h2 class="h-xl sync-title">{t.loop.h2[0]}{t.loop.h2[1]}</h2>
+      <p class="sync-lede">{t.loop.lede}</p>
 
-      <div class="loop-grid" data-observe>
-        <div class="loop-card">
-          <p class="loop-k">{t.loop.sendK}</p>
+      <div class="sync-grid">
+        <div class="sync-dash">
+          <p class="sync-k">{t.loop.sendK}</p>
           <h3>{t.loop.sendH}</h3>
-          <ul>{t.loop.send.map((x) => <li>{x}</li>)}</ul>
+          <ul class="sync-out">{t.loop.send.map((x) => <li>{x}</li>)}</ul>
+          <h3>{t.loop.getH}</h3>
+          <ul class="sync-inbox">{t.loop.get.map((x) => <li><span class="sync-dot" />{x}</li>)}</ul>
         </div>
 
-        <div class="loop-pipes" aria-hidden="true">
-          <div class="pipe out"><span></span><span></span><span></span><em>{t.loop.out}</em></div>
-          <div class="pipe in"><span></span><span></span><span></span><em>{t.loop.in}</em></div>
+        <div class="sync-wire" aria-hidden="true">
+          <span class="sync-line"></span>
+          <i class="sync-pkt is-out"></i>
+          <i class="sync-pkt is-in"></i>
         </div>
 
-        <div class="loop-card phone">
-          <img src={getPath('/media/app/community.jpg')} alt={t.loop.appAlt} loading="lazy" />
-          <div>
-            <p class="loop-k">{t.loop.getK}</p>
-            <h3>{t.loop.getH}</h3>
-            <ul>{t.loop.get.map((x) => <li>{x}</li>)}</ul>
+        <div class="sync-phone">
+          <div class="ph">
+            <div class="ph-screen">
+              <div class="ph-bar">{brand}</div>
+              <p class="sync-k ph-k">{t.loop.getK}</p>
+              <ul class="ph-feed">{t.loop.send.map((x) => <li><b>{t.story.fpc}</b><span>{x}</span></li>)}</ul>
+              <ul class="ph-chips">{t.loop.get.map((x) => <li>{x}</li>)}</ul>
+            </div>
           </div>
         </div>
       </div>
@@ -96,28 +101,46 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
 </Layout>
 
 <script>
-  import { gsap, reduceMotion } from '../scripts/motion';
-  // The dashboard tips back and settles flat as you scroll to it.
-  if (!reduceMotion) {
-    gsap.fromTo('[data-dash]', { rotateX: 22, scale: 0.88, y: 40 }, {
-      rotateX: 0, scale: 1, y: 0, ease: 'none',
-      scrollTrigger: { trigger: '.fpc-dash-stage', start: 'top 95%', end: 'top 25%', scrub: true },
-    });
+  import { gsap, ScrollTrigger, reduceMotion } from '../scripts/motion';
+
+  // The dashboard and a farmer's phone pass messages back and forth while the section is on screen.
+  const root = document.querySelector<HTMLElement>('[data-sync]');
+  if (root) {
+    const out = [...root.querySelectorAll<HTMLElement>('.sync-out li')];
+    const inbox = [...root.querySelectorAll<HTMLElement>('.sync-inbox li')];
+    const feed = [...root.querySelectorAll<HTMLElement>('.ph-feed li')];
+    const chips = [...root.querySelectorAll<HTMLElement>('.ph-chips li')];
+    const [pOut, pIn] = [...root.querySelectorAll<HTMLElement>('.sync-pkt')];
+    if (reduceMotion) {
+      [...inbox, ...feed].forEach((el) => el.classList.add('is-in'));
+    } else {
+      root.classList.add('is-live');
+      const on = (el: HTMLElement, cls: string, v: boolean) => () => el.classList.toggle(cls, v);
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.2 });
+      tl.call(() => [...inbox, ...feed].forEach((el) => el.classList.remove('is-in')));
+      out.forEach((el, i) => {
+        tl.call(on(el, 'is-active', true))
+          .fromTo(pOut, { '--p': 0, opacity: 1 }, { '--p': 100, duration: 0.9, ease: 'power1.inOut' }, '+=0.3')
+          .set(pOut, { opacity: 0 })
+          .call(on(el, 'is-active', false))
+          .call(on(feed[i], 'is-in', true))
+          .call(on(chips[i], 'is-active', true), [], '+=0.5')
+          .fromTo(pIn, { '--p': 0, opacity: 1 }, { '--p': 100, duration: 0.9, ease: 'power1.inOut' }, '+=0.3')
+          .set(pIn, { opacity: 0 })
+          .call(on(chips[i], 'is-active', false))
+          .call(on(inbox[i], 'is-in', true));
+      });
+      tl.to({}, { duration: 2 });
+      ScrollTrigger.create({ trigger: root.querySelector('.sync-grid'), start: 'top 85%', end: 'bottom 15%', onToggle: (s) => (s.isActive ? tl.play() : tl.pause()) });
+    }
   }
 </script>
 
 <style>
   .fpc-hero { padding: clamp(8rem, 13vw, 10rem) 0 clamp(3rem, 6vw, 5rem); position: relative; }
-  .fpc-hero::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
-    background: var(--paper-2); z-index: -1;
-  }
   .fpc-head { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 2rem 4rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
   .fpc-head .display { font-size: clamp(2.6rem, 6vw, 5.25rem); }
   .fpc-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.75rem; }
-  .fpc-dash { max-width: 1080px; margin: 0 auto; transform-origin: 50% 0; }
-  .fpc-dash-stage { perspective: 1400px; }
-  .loop-title { margin-bottom: clamp(2.5rem, 5vw, 4rem); max-width: 16em; }
   .fpc-cta h3 { margin: 0; max-width: 22em; }
 
   .caps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
@@ -129,41 +152,48 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
   }
   .cap:hover::after { transform: scaleX(1); }
   .cap-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
-  .cap-n { font-family: var(--font-heading); font-style: italic; font-size: 1.15rem; color: var(--soil); }
+  .cap-n { font-family: var(--font-heading); font-style: normal; font-size: 1.15rem; color: var(--soil); }
   .cap-icon { width: 34px; height: 34px; fill: none; stroke: var(--leaf); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s var(--ease-out); }
   .cap:hover .cap-icon { transform: translateY(-3px) rotate(-4deg); }
   .cap h3 { font-size: 1.5rem; font-weight: 560; margin-bottom: 0.5rem; }
   .cap p { color: var(--ink-2); line-height: 1.55; }
 
-  .loop em { color: var(--wheat); font-weight: 400; }
-  .loop-lede { color: rgba(247, 244, 237, 0.7); }
-  .loop-grid { display: grid; grid-template-columns: 1fr 0.9fr 1.3fr; gap: 1.5rem; align-items: center; }
-  .loop-card {
-    background: rgba(247, 244, 237, 0.05);
-    border: 1px solid rgba(247, 244, 237, 0.14);
-    border-radius: 16px;
-    padding: 1.75rem;
-  }
-  .loop-card.phone { display: grid; grid-template-columns: 0.8fr 1fr; gap: 1.5rem; align-items: center; }
-  .loop-card.phone img { border-radius: 12px; }
-  .loop-k { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--wheat); margin-bottom: 0.4rem; }
-  .loop-card h3 { font-size: 1.6rem; font-weight: 500; margin-bottom: 1rem; }
-  .loop-card li { padding: 0.55rem 0; border-top: 1px solid rgba(247, 244, 237, 0.12); color: rgba(247, 244, 237, 0.82); }
+  .sync-title { max-width: 14em; }
+  .sync-lede { color: rgba(247, 244, 237, 0.72); max-width: 34em; margin: 1rem 0 clamp(2.5rem, 5vw, 4rem); font-size: clamp(1.05rem, 1.3vw, 1.2rem); }
+  .sync-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 0.5fr) 300px; align-items: center; }
+  .sync-k { font-size: 0.95rem; font-weight: 600; color: var(--wheat); margin-bottom: 0.25rem; }
+  .sync-dash { background: rgba(247, 244, 237, 0.05); border: 1px solid rgba(247, 244, 237, 0.14); border-radius: 18px; padding: clamp(1.25rem, 3vw, 2rem); }
+  .sync-dash h3 { font-size: 1.35rem; margin: 1.1rem 0 0.4rem; }
+  .sync-dash li { padding: 0.6rem 0.75rem; margin: 0 -0.75rem; border-radius: 10px; color: rgba(247, 244, 237, 0.85); transition: background 0.3s, color 0.3s; }
+  .sync-out li.is-active { background: rgba(217, 164, 64, 0.22); color: var(--cream); }
+  .sync-inbox li { display: flex; align-items: center; gap: 0.6rem; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #7BD389; flex: none; }
+  .is-live .sync-inbox li { opacity: 0.28; }
+  .is-live .sync-inbox li.is-in { opacity: 1; background: rgba(123, 211, 137, 0.12); }
+  .is-live .sync-inbox li .sync-dot { background: rgba(247, 244, 237, 0.3); }
+  .is-live .sync-inbox li.is-in .sync-dot { background: #7BD389; }
 
-  .loop-pipes { display: flex; flex-direction: column; gap: 2.5rem; }
-  .pipe { position: relative; height: 2px; background: rgba(247, 244, 237, 0.2); }
-  .pipe em { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-size: 0.8rem; font-style: italic; color: rgba(247, 244, 237, 0.55); font-family: var(--font-heading); }
-  .pipe span {
-    position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%;
-    background: var(--wheat); opacity: 0;
-  }
-  .pipe.in span { background: #7BD389; }
-  .loop-grid.is-in .pipe.out span { animation: flowR 3s linear infinite; }
-  .loop-grid.is-in .pipe.in span { animation: flowL 3s linear infinite; }
-  .pipe span:nth-child(2) { animation-delay: 1s !important; }
-  .pipe span:nth-child(3) { animation-delay: 2s !important; }
-  @keyframes flowR { 0% { left: 0; opacity: 0; } 10%, 90% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
-  @keyframes flowL { 0% { left: calc(100% - 10px); opacity: 0; } 10%, 90% { opacity: 1; } 100% { left: 0; opacity: 0; } }
+  /* Wire between the dashboard and the phone; packets ride along it */
+  .sync-wire { position: relative; height: 2px; margin: 0 1rem; }
+  .sync-line { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(247, 244, 237, 0.35) 0 8px, transparent 8px 14px); }
+  .sync-pkt { --p: 0; position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; opacity: 0; box-shadow: 0 0 0 5px rgba(247, 244, 237, 0.08); }
+  .sync-pkt.is-out { background: var(--wheat); left: calc(var(--p) * 1%); }
+  .sync-pkt.is-in { background: #7BD389; left: calc(100% - var(--p) * 1%); }
+
+  /* Phone */
+  .sync-phone { display: flex; justify-content: center; }
+  .ph { width: 100%; max-width: 300px; aspect-ratio: 9 / 18; background: #050F0B; border-radius: 40px; padding: 10px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6), inset 0 0 0 1.5px rgba(247, 244, 237, 0.12); }
+  .ph-screen { height: 100%; background: var(--paper); border-radius: 31px; overflow: hidden; display: flex; flex-direction: column; color: var(--ink); }
+  .ph-bar { background: var(--leaf); color: var(--cream); font-weight: 800; letter-spacing: -0.02em; padding: 1.6rem 1rem 0.8rem; font-size: 1.05rem; }
+  .ph-k { color: var(--soil); padding: 0.75rem 1rem 0.25rem; font-size: 0.85rem; margin: 0; }
+  .ph-feed { flex: 1; padding: 0 0.75rem; display: flex; flex-direction: column; gap: 0.45rem; overflow: hidden; }
+  .ph-feed li { background: #fff; border-radius: 12px; padding: 0.55rem 0.7rem; box-shadow: 0 6px 14px -10px rgba(10, 29, 23, 0.5); display: grid; font-size: 0.85rem; line-height: 1.3; }
+  .ph-feed b { font-size: 0.72rem; color: var(--leaf); }
+  .is-live .ph-feed li { opacity: 0; transform: translateY(-12px) scale(0.96); transition: opacity 0.4s, transform 0.5s var(--ease-out); }
+  .is-live .ph-feed li.is-in { opacity: 1; transform: none; }
+  .ph-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.75rem; border-top: 1px solid var(--rule); background: var(--card); }
+  .ph-chips li { font-size: 0.74rem; font-weight: 600; padding: 0.35rem 0.6rem; border-radius: 99px; border: 1px solid var(--rule-strong); transition: background 0.3s, color 0.3s, border-color 0.3s; }
+  .ph-chips li.is-active { background: var(--leaf); border-color: var(--leaf); color: var(--cream); }
 
   .fpc-cta {
     margin-top: 0;
@@ -179,19 +209,22 @@ const arrow = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
     .caps { grid-template-columns: 1fr 1fr; }
     .cap:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
     .cap:nth-child(even) { padding-left: 2rem; border-left: 1px solid var(--rule); }
-    .loop-grid { grid-template-columns: 1fr; }
-    .loop-pipes { flex-direction: row; gap: 1.5rem; padding: 1.5rem 0 2rem; }
-    .pipe { flex: 1; }
   }
   @media (max-width: 860px) {
     .fpc-head { grid-template-columns: 1fr; }
+    /* Stack: dashboard, a vertical wire, then the phone, all on one centre line */
+    .sync-grid { grid-template-columns: 1fr; justify-items: center; }
+    .sync-dash { width: 100%; max-width: 520px; }
+    .sync-wire { width: 2px; height: 96px; margin: 0; }
+    .sync-line { background: repeating-linear-gradient(180deg, rgba(247, 244, 237, 0.35) 0 8px, transparent 8px 14px); }
+    .sync-pkt { top: auto; left: 50% !important; margin: -7px 0 0 -7px; }
+    .sync-pkt.is-out { top: calc(var(--p) * 1%); }
+    .sync-pkt.is-in { top: calc(100% - var(--p) * 1%); }
+    .ph { max-width: 280px; }
   }
   @media (max-width: 600px) {
     .caps { grid-template-columns: 1fr; }
     .cap:nth-child(even) { padding-left: 0; border-left: 0; }
     .cap { padding: 1.5rem 0; }
-    .loop-card.phone { grid-template-columns: 1fr; }
-    .loop-card.phone img { max-width: 220px; }
   }
-  @media (prefers-reduced-motion: reduce) { .pipe span { animation: none !important; opacity: 1; } .pipe span:nth-child(1) { left: 20%; } .pipe span:nth-child(2) { left: 50%; } .pipe span:nth-child(3) { left: 80%; } }
 </style>

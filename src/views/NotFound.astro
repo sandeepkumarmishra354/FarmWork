@@ -19,7 +19,7 @@ const links = [
       <p class="eyebrow">{t.eyebrow}</p>
       <h1 class="display">{t.h1[0]}<em class="italic-accent">{t.h1[1]}</em></h1>
       <p class="lede">{t.text}</p>
-      <a href={href(lang, '/')} class="btn">{t.home} <span class="arr">→</span></a>
+      <a href={href(lang, '/')} class="btn">{t.home}</a>
       <ul class="nf-links">
         {links.map(([label, p]) => <li><a href={href(lang, p)}>{label}</a></li>)}
       </ul>

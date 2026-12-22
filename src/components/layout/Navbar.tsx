@@ -241,9 +241,9 @@ export default function Navbar({ lang, t, links, langs }: Props) {
           transition: opacity 0.4s ease, transform 0.5s var(--ease-out), color 0.2s;
         }
         .fw-drawer.open .fw-drawer-link { opacity: 1; transform: none; }
-        .fw-drawer-link .num { font-family: var(--font-heading); font-style: italic; font-size: 0.85rem; color: var(--soil); }
+        .fw-drawer-link .num { font-family: var(--font-heading); font-style: normal; font-size: 0.85rem; color: var(--soil); }
         .fw-drawer-link .lbl { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
-        .fw-drawer-link.is-active .lbl { color: var(--leaf); font-style: italic; }
+        .fw-drawer-link.is-active .lbl { color: var(--leaf); font-style: normal; }
         .fw-drawer-foot { padding-top: 1.5rem; }
         .fw-lang { position: relative; }
         .fw-lang-btn {

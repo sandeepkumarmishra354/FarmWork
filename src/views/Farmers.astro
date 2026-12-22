@@ -23,7 +23,7 @@ const media = [
   </KHero>
 
   <PinStory kicker={t.list.eyebrow} wave
-    items={t.features.map((f, i) => ({ name: t.short[i], line: f.points.join(' · '), ...media[i] }))} />
+    items={t.features.map((f, i) => ({ name: t.short[i], line: f.points.join(', '), ...media[i] }))} />
 
   <AppBand title={t.band} />
 </Layout>

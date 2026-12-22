@@ -97,14 +97,13 @@ const platform = [
   }
   .ff-big {
     font-family: var(--font-heading);
-    font-variation-settings: 'SOFT' 60, 'opsz' 144;
     font-size: clamp(2.25rem, 5vw, 4.25rem);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.03em;
     color: var(--cream);
   }
-  .ff-big em { color: var(--wheat); font-weight: 400; }
+  .ff-big em { font-style: normal; }
 
   .ff-grid {
     display: grid;
@@ -122,10 +121,8 @@ const platform = [
   .ff-col { display: flex; flex-direction: column; gap: 0.7rem; }
   .ff-col h4 {
     font-family: var(--font-body);
-    font-size: 0.78rem;
+    font-size: 0.95rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     color: var(--wheat);
     margin-bottom: 0.4rem;
   }

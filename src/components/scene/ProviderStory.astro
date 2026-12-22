@@ -1,0 +1,181 @@
+---
+/**
+ * ProviderStory — the Service Providers page's scroll story.
+ * A booking lands on the provider's phone; the tractor and crew leave the yard,
+ * plough the farmer's field while the job is tracked, and the payment comes in.
+ */
+import SceneFrame from './SceneFrame.astro';
+import Worker from './Worker.astro';
+import Tractor from './Tractor.astro';
+import { langFromUrl } from '../../i18n';
+import { PROVIDERS } from '../../i18n/pages/providers';
+
+const t = PROVIDERS[langFromUrl(Astro.url)].story;
+const c = t.cards;
+const beats = t.beats.map(([title, line], i) => ({ title, line, at: [0, 0.27, 0.52, 0.8][i] }));
+const crew = [
+  { x: 262, woman: true, saree: '#C2366F', border: '#D9A440', blouse: '#E07A2E', d: 0, to: 470 },
+  { x: 296, wrap: '#E07A2E', kurta: '#F3EBDD', d: -1.1, to: 540 },
+  { x: 330, woman: true, saree: '#3E8A55', border: '#E9C46A', blouse: '#C2366F', d: -0.6, to: 610 },
+];
+const CY = 588; // top of the phone cards
+---
+
+<SceneFrame id="provider-story" beats={beats} mode="split" bg="var(--paper-2)">
+  <svg viewBox="0 0 760 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t.aria}>
+    <defs>
+      <clipPath id="pv-clip"><rect width="760" height="560" rx="28" /></clipPath>
+      <linearGradient id="pv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE2C4" /><stop offset="1" stop-color="#F5EEDC" /></linearGradient>
+    </defs>
+
+    <g clip-path="url(#pv-clip)">
+      <rect width="760" height="560" fill="url(#pv-sky)" />
+      <circle cx="610" cy="120" r="40" fill="#EFC066" opacity="0.9" />
+      <path d="M0 270 C140 240 280 256 420 262 C560 268 640 246 760 252 L760 330 L0 330Z" fill="#C3C291" />
+      <rect y="300" width="760" height="260" fill="#A3B46E" />
+
+      <!-- Farmer's field -->
+      <path d="M380 300 L760 300 L760 436 L360 436Z" fill="#9C7A4E" />
+      <g stroke="#7E5E3A" stroke-width="3"><path d="M376 326 H760 M372 352 H760 M368 378 H760 M364 404 H760" /></g>
+      <rect class="pv-till pv-till-1" x="380" y="384" width="380" height="40" fill="#6B4426" />
+      <rect class="pv-till pv-till-2" x="380" y="336" width="380" height="40" fill="#6B4426" />
+      <!-- Farmer waiting at the edge -->
+      <Worker transform="translate(722 440) scale(2.4)" wrap="#D9A440" kurta="#E3EDD6" />
+
+      <!-- Road -->
+      <rect y="440" width="760" height="44" fill="#CDB389" />
+      <path d="M0 462 H760" stroke="#B89B6C" stroke-width="2.5" stroke-dasharray="16 12" />
+
+      <!-- Provider's yard -->
+      <g>
+        <rect x="18" y="300" width="222" height="146" fill="#E9D8B4" />
+        <path d="M6 304 L129 236 L252 304Z" fill="#8F5E35" />
+        <rect x="40" y="340" width="180" height="106" fill="#5B3B22" />
+        <circle cx="300" cy="288" r="30" fill="#7F8D55" /><circle cx="330" cy="296" r="24" fill="#7F8D55" /><rect x="306" y="300" width="7" height="140" fill="#6B4426" />
+      </g>
+
+      <!-- Tractor (starts in the shed) -->
+      <g class="pv-tractor">
+        <g class="pv-flip"><Tractor implement="rotavator" transform="scale(1.15)" /></g>
+      </g>
+
+      <!-- Crew -->
+      {crew.map((w) => (
+        <g class="pv-walker" data-to={w.to}>
+          <Worker transform={`translate(${w.x} 446) scale(2.3)`} woman={w.woman} saree={w.saree} border={w.border} blouse={w.blouse} wrap={w.wrap} kurta={w.kurta} delay={w.d} />
+        </g>
+      ))}
+
+      <!-- Payment coin -->
+      <g class="pv-coin" transform="translate(560 300)">
+        <circle r="30" fill="#D9A440" stroke="#B9862E" stroke-width="4" />
+        <text y="11" text-anchor="middle" class="pv-rs">₹</text>
+      </g>
+    </g>
+
+    <!-- Phone cards -->
+    <g class="pv-card">
+      <rect x="40" y={CY} width="680" height="262" rx="26" fill="#FFFFFF" stroke="rgba(21,33,27,0.12)" stroke-width="2" />
+      <circle cx="94" cy={CY + 56} r="26" fill="#2F6B33" /><path d={`M82 ${CY + 62} l6 -14 h14 l4 14 Z M84 ${CY + 62} a4 4 0 1 0 0.1 0 M104 ${CY + 62} a3 3 0 1 0 0.1 0`} stroke="#FBF8F1" stroke-width="2.4" fill="none" stroke-linejoin="round" />
+      <text x="136" y={CY + 64} class="pv-k">{c.booking}</text>
+      <text x="70" y={CY + 132} class="pv-big">{c.job}</text>
+      <text x="70" y={CY + 168} class="pv-s">{c.place}</text>
+      <rect x="70" y={CY + 198} width="620" height="60" rx="16" fill="#2F6B33" />
+      <text x="380" y={CY + 236} text-anchor="middle" class="pv-btn">{c.accept}</text>
+      <circle class="pv-tap" cx="380" cy={CY + 228} r="26" fill="#FBF8F1" />
+    </g>
+
+    <g class="pv-card">
+      <rect x="40" y={CY} width="680" height="262" rx="26" fill="#FFFFFF" stroke="rgba(21,33,27,0.12)" stroke-width="2" />
+      <circle cx="94" cy={CY + 56} r="26" fill="#3F7F99" /><path d={`M94 ${CY + 70} c-9 -10 -12 -15 -12 -20 a12 12 0 0 1 24 0 c0 5 -3 10 -12 20Z`} stroke="#FBF8F1" stroke-width="2.4" fill="none" />
+      <text x="136" y={CY + 64} class="pv-k">{c.way}</text>
+      <text x="70" y={CY + 132} class="pv-big">{c.waySub}</text>
+      <path d={`M110 ${CY + 216} H650`} stroke="#C9C2AE" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" />
+      <circle cx="100" cy={CY + 216} r="16" fill="#8F5E35" /><circle cx="660" cy={CY + 216} r="16" fill="#9C7A4E" />
+      <circle class="pv-dot" cx="100" cy={CY + 216} r="11" fill="#B4532A" stroke="#FBF8F1" stroke-width="4" />
+    </g>
+
+    <g class="pv-card">
+      <rect x="40" y={CY} width="680" height="262" rx="26" fill="#FFFFFF" stroke="rgba(21,33,27,0.12)" stroke-width="2" />
+      <circle cx="94" cy={CY + 56} r="26" fill="#6B4426" /><path d={`M84 ${CY + 66} V${CY + 50} M94 ${CY + 66} V${CY + 44} M104 ${CY + 66} V${CY + 54}`} stroke="#FBF8F1" stroke-width="3" stroke-linecap="round" />
+      <text x="136" y={CY + 64} class="pv-k">{c.work}</text>
+      <text x="70" y={CY + 132} class="pv-big">{c.workSub}</text>
+      <rect x="70" y={CY + 200} width="620" height="18" rx="9" fill="#EDE6D4" />
+      <rect class="pv-bar" x="70" y={CY + 200} width="620" height="18" rx="9" fill="#4E8A3A" />
+    </g>
+
+    <g class="pv-card">
+      <rect x="40" y={CY} width="680" height="262" rx="26" fill="#FFFFFF" stroke="rgba(21,33,27,0.12)" stroke-width="2" />
+      <circle cx="94" cy={CY + 56} r="26" fill="#D9A440" /><path d={`M84 ${CY + 57} l7 7 13 -14`} stroke="#15211B" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="136" y={CY + 64} class="pv-k">{c.paid}</text>
+      <text x="70" y={CY + 150} class="pv-amt">{c.amount}</text>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path class="pv-star" transform={`translate(${88 + i * 52} ${CY + 220})`} d="M0 -18 L5.3 -6.4 L18 -5.6 L8.4 3 L11.1 15.5 L0 9 L-11.1 15.5 L-8.4 3 L-18 -5.6 L-5.3 -6.4Z" fill="#E3DCCB" />
+      ))}
+    </g>
+  </svg>
+</SceneFrame>
+
+<script>
+  import { sceneStory } from '../../scripts/scene';
+  import { gsap } from '../../scripts/motion';
+
+  document.querySelectorAll<HTMLElement>('#provider-story').forEach((root) => {
+    sceneStory(root, ({ tl, q, toggle }) => {
+      const cards = q('.pv-card');
+      const tractor = q('.pv-tractor')[0];
+      const flip = q('.pv-flip')[0];
+      const show = (i: number, at: number) => {
+        if (i > 0) tl.to(cards[i - 1], { opacity: 0, y: -20, duration: 0.025 }, at);
+        tl.fromTo(cards[i], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.03, ease: 'power2.out' }, at + 0.01);
+      };
+      gsap.set(tractor, { x: 70, y: 470 });
+      gsap.set(flip, { svgOrigin: '0 0' });
+
+      // 1 — a booking arrives; the provider taps Accept
+      show(0, 0);
+      tl.fromTo(q('.pv-tap'), { scale: 0, opacity: 0.6, transformOrigin: '50% 50%' }, { scale: 6, opacity: 0, duration: 0.06 }, 0.2);
+
+      // 2 — the tractor leaves the shed, the crew walks to the field
+      show(1, 0.27);
+      tl.to(tractor, { x: 330, duration: 0.14 }, 0.3);
+      tl.to(tractor, { x: 400, y: 418, duration: 0.05 }, 0.44);
+      tl.to(q('.pv-dot'), { attr: { cx: 660 }, duration: 0.19 }, 0.3);
+      toggle('.pv-tractor', 'is-moving', 0.3, 0.78);
+      q('.pv-walker').forEach((w, i) => {
+        const to = Number(w.dataset.to) - [262, 296, 330][i];
+        tl.fromTo(w, { x: 0 }, { x: to, duration: 0.17, ease: 'power1.inOut' }, 0.31 + i * 0.015);
+        toggle(w, 'is-walking', 0.31 + i * 0.015, 0.48 + i * 0.015);
+        toggle(w, 'is-working', 0.5);
+      });
+
+      // 3 — two passes across the field while the job is tracked
+      show(2, 0.52);
+      tl.fromTo(q('.pv-till-1'), { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.12 }, 0.53);
+      tl.to(tractor, { x: 630, duration: 0.12 }, 0.53);
+      tl.to(tractor, { y: 372, duration: 0.02 }, 0.65);
+      tl.to(flip, { scaleX: -1, duration: 0.02 }, 0.65);
+      tl.fromTo(q('.pv-till-2'), { scaleX: 0, transformOrigin: '100% 50%' }, { scaleX: 1, duration: 0.11 }, 0.67);
+      tl.to(tractor, { x: 520, duration: 0.11 }, 0.67);
+      tl.fromTo(q('.pv-bar'), { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.24 }, 0.53);
+
+      // 4 — paid, rated
+      show(3, 0.8);
+      tl.fromTo(q('.pv-coin'), { opacity: 0, scale: 0.4, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.03, ease: 'back.out(2)' }, 0.81);
+      tl.to(q('.pv-coin'), { y: -60, opacity: 0, duration: 0.06 }, 0.88);
+      tl.to(q('.pv-star'), { fill: '#D9A440', duration: 0.02, stagger: 0.02 }, 0.84);
+    }, { length: 360 });
+  });
+</script>
+
+<style>
+  .pv-k { font-family: var(--font-body); font-size: 21px; font-weight: 700; fill: #15211B; }
+  .pv-big { font-family: var(--font-heading); font-size: 34px; font-weight: 800; letter-spacing: -0.02em; fill: #15211B; }
+  .pv-s { font-family: var(--font-body); font-size: 20px; fill: #4A5249; }
+  .pv-btn { font-family: var(--font-body); font-size: 22px; font-weight: 700; fill: #FBF8F1; }
+  .pv-amt { font-family: var(--font-heading); font-size: 64px; font-weight: 800; letter-spacing: -0.03em; fill: #2F6B33; }
+  .pv-rs { font-family: var(--font-body); font-size: 32px; font-weight: 800; fill: #15211B; }
+  .pv-coin { opacity: 0; }
+  .pv-card { opacity: 0; }
+  .pv-tap { opacity: 0; }
+</style>

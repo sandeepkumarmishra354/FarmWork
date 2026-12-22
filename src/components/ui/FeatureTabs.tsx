@@ -166,9 +166,9 @@ export default function FeatureTabs() {
         .ft-tab:hover { color: var(--ink); }
         .ft-tab.is-active { color: var(--ink); }
         .ft-tab.is-active::before { width: 100%; }
-        .ft-num { font-family: var(--font-heading); font-style: italic; font-size: 0.85rem; color: var(--soil); }
+        .ft-num { font-family: var(--font-heading); font-style: normal; font-size: 0.85rem; color: var(--soil); }
         .ft-title { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.15; }
-        .ft-tab.is-active .ft-title { font-style: italic; color: var(--leaf); }
+        .ft-tab.is-active .ft-title { font-style: normal; color: var(--leaf); }
         .ft-hi { font-family: var(--font-hindi); font-size: 0.95rem; }
 
         .ft-stage { min-height: 520px; }

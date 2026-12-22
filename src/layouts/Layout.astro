@@ -44,9 +44,9 @@ const switcher = LANGS.map((l) => ({ code: l, name: LANG_META[l].name, href: get
 // Script fonts are loaded only for the language being shown.
 const FONTS: Record<string, string> = {
   en: '',
-  hi: 'family=Noto+Serif+Devanagari:wght@400..700&family=Mukta:wght@400;500;600;700',
-  mr: 'family=Noto+Serif+Devanagari:wght@400..700&family=Mukta:wght@400;500;600;700',
-  or: 'family=Noto+Serif+Oriya:wght@400..700&family=Noto+Sans+Oriya:wght@400..700',
+  hi: 'family=Mukta:wght@400;500;600;700;800',
+  mr: 'family=Mukta:wght@400;500;600;700;800',
+  or: 'family=Noto+Sans+Oriya:wght@400..800',
 };
 const scriptFont = FONTS[lang];
 ---

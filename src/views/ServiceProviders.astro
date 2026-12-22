@@ -5,6 +5,7 @@ import ProviderScene from '../components/ui/ProviderScene.astro';
 import KHero from '../components/motion/KHero.astro';
 import PinStory from '../components/motion/PinStory.astro';
 import HScroll from '../components/motion/HScroll.astro';
+import ProviderStory from '../components/scene/ProviderStory.astro';
 import { langFromUrl } from '../i18n';
 import { PROVIDERS } from '../i18n/pages/providers';
 
@@ -16,6 +17,8 @@ const imgs = ['/media/img-7.jpeg', '/media/mechanization.jpeg', '/media/input-pa
   <KHero eyebrow={t.hero.eyebrow} h1={t.hero.h1}>
     <ProviderScene slot="media" />
   </KHero>
+
+  <ProviderStory />
 
   <PinStory wave items={t.providers.map((p, i) => ({ name: p.title, line: p.text, img: imgs[i] }))} />
 

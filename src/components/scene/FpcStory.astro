@@ -1,0 +1,180 @@
+---
+/**
+ * FpcStory — the FPC page's scroll story.
+ * 1. Plots are mapped on a village map, boundary by boundary.
+ * 2. The map shrinks into the FPC dashboard, next to the list of plots.
+ * 3. Field tasks are assigned from the dashboard and land on their plots.
+ */
+import SceneFrame from './SceneFrame.astro';
+import { langFromUrl } from '../../i18n';
+import { FPC } from '../../i18n/pages/fpc';
+
+const t = FPC[langFromUrl(Astro.url)].story;
+const beats = t.beats.map(([title, line], i) => ({ title, line, at: [0, 0.33, 0.6][i] }));
+
+// Map drawing is 700 × 560; on the dashboard it sits at (40, 120) at 56 %.
+const MX = 40, MY = 120, MS = 0.56;
+const plots = [
+  [[40, 40], [260, 30], [280, 220], [50, 240]],
+  [[280, 30], [470, 40], [460, 200], [290, 215]],
+  [[480, 40], [660, 50], [670, 240], [470, 205]],
+  [[50, 260], [280, 240], [300, 500], [60, 520]],
+  [[310, 235], [480, 225], [500, 480], [320, 500]],
+  [[490, 250], [670, 260], [660, 520], [510, 490]],
+].map((pts, i) => {
+  const cx = pts.reduce((a, p) => a + p[0], 0) / 4, cy = pts.reduce((a, p) => a + p[1], 0) / 4;
+  return { pts: pts.map((p) => p.join(',')).join(' '), cx, cy, gx: MX + cx * MS, gy: MY + cy * MS, n: i + 1 };
+});
+const tint = ['#2F6B33', '#D9A440', '#B4532A', '#4E8A3A', '#6B4426', '#3F7F99'];
+const crop = ['#A9B86E', '#C9B27A', '#8FA65A', '#B8A06A', '#9DB46A', '#C2C48A'];
+const walk = plots[0].pts.split(' ').map((p) => p.split(',').map(Number));
+// Tasks point at plots 3, 5 and 1
+const taskPlot = [2, 4, 0];
+const tasks = t.tasks.map(([name, plot, when], i) => {
+  const y = 470 + i * 132;
+  const p = plots[taskPlot[i]];
+  return { name, sub: `${plot}, ${when}`, y, tx: p.gx, ty: p.gy, path: `M40 ${y + 56} C6 ${y + 56} 6 ${p.gy + 70} ${p.gx} ${p.gy}` };
+});
+const icons = [
+  '<path d="M-12 -4 H12 M-9 -4 V-8 M9 -4 V-8"/><rect x="-5" y="-4" width="10" height="7" rx="2"/><path d="M-6 6 l-3 6 M0 6 v7 M6 6 l3 6"/>',
+  '<path d="M-5 -12 H5 M-3 -12 V-2 L-9 10 H9 L3 -2 V-12"/><path d="M-6 4 H6"/>',
+  '<path d="M-8 10 C-8 -2 0 -10 10 -10 C10 2 2 10 -8 10Z"/><path d="M-8 10 L4 -2"/>',
+];
+---
+
+<SceneFrame id="fpc-story" beats={beats} mode="split" bg="var(--paper-2)">
+  <svg viewBox="0 0 760 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t.aria}>
+    <defs>
+      {crop.map((c, i) => (
+        <pattern id={`fp-rows-${i}`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform={`rotate(${[8, -6, 14, -10, 4, 20][i]})`}>
+          <rect width="14" height="14" fill={c} />
+          <path d="M0 7 H14" stroke="rgba(47,60,30,0.22)" stroke-width="3" />
+        </pattern>
+      ))}
+    </defs>
+
+    <!-- Dashboard frame (fades in at step 2) -->
+    <g class="fp-chrome">
+      <rect x="1" y="1" width="758" height="898" rx="26" fill="#FBF8F1" stroke="rgba(21,33,27,0.14)" stroke-width="2" />
+      <circle cx="52" cy="56" r="16" fill="#2F6B33" />
+      <path d="M45 62 C45 52 51 47 59 47 C59 56 53 62 45 62Z M45 62 L54 52" stroke="#F7F4ED" stroke-width="2" fill="none" stroke-linecap="round" />
+      <text x="80" y="64" class="fp-h">{t.fpc}</text>
+      <circle cx="716" cy="56" r="16" fill="#E1D8C2" />
+      <path d="M24 98 H736" stroke="rgba(21,33,27,0.1)" stroke-width="2" />
+      <text x="452" y="140" class="fp-k">{t.plots}</text>
+      {t.rows.map(([name, cropName, area], i) => (
+        <g class="fp-row">
+          <circle cx="466" cy={168 + i * 48} r="11" fill={tint[i]} />
+          <text x="466" y={172.5 + i * 48} text-anchor="middle" class="fp-n">{i + 1}</text>
+          <text x="486" y={166 + i * 48} class="fp-name">{name}</text>
+          <text x="486" y={186 + i * 48} class="fp-sub">{cropName}, {area}</text>
+        </g>
+      ))}
+    </g>
+
+    <!-- Connectors from tasks to plots (behind the cards) -->
+    {tasks.map((k) => <path class="fp-link" d={k.path} pathLength="1" />)}
+
+    <!-- Village map -->
+    <g class="fp-map">
+      <rect width="700" height="560" rx="18" fill="#D5DDB0" />
+      {plots.map((p, i) => <polygon points={p.pts} fill={`url(#fp-rows-${i})`} />)}
+      <path d="M0 232 C200 222 420 236 700 244" stroke="#EDE3C8" stroke-width="16" fill="none" />
+      <g fill="#6F8A45"><circle cx="276" cy="226" r="10" /><circle cx="474" cy="216" r="12" /><circle cx="30" cy="250" r="9" /><circle cx="684" cy="250" r="10" /></g>
+      {plots.map((p, i) => (
+        <g class="fp-plot">
+          <polygon class="fp-tint" points={p.pts} fill={tint[i]} />
+          <polygon class="fp-edge" points={p.pts} pathLength="1" />
+          <g class="fp-badge" transform={`translate(${p.cx} ${p.cy})`}>
+            <g class="fp-badge-in"><circle r="22" fill="#FBF8F1" /><text y="8" text-anchor="middle" class="fp-bn">{p.n}</text></g>
+          </g>
+        </g>
+      ))}
+      <g class="fp-walker" transform={`translate(${walk[0][0]} ${walk[0][1]})`}>
+        <circle class="fp-walker-ring" r="22" fill="none" stroke="#15211B" stroke-width="3" />
+        <circle r="11" fill="#15211B" stroke="#FBF8F1" stroke-width="4" />
+      </g>
+    </g>
+
+    <!-- Targets on the map (global coordinates) -->
+    {tasks.map((k) => (
+      <g transform={`translate(${k.tx} ${k.ty})`}>
+        <circle class="fp-ring" r="14" fill="none" stroke="#B4532A" stroke-width="3" />
+        <g class="fp-pin"><circle r="11" fill="#B4532A" stroke="#FBF8F1" stroke-width="3" /></g>
+      </g>
+    ))}
+
+    <!-- Task cards -->
+    {tasks.map((k, i) => (
+      <g class="fp-task">
+        <rect x="40" y={k.y} width="680" height="112" rx="18" fill="#FFFFFF" stroke="rgba(21,33,27,0.12)" stroke-width="2" />
+        <circle cx="96" cy={k.y + 56} r="28" fill={['#3F7F99', '#6B4426', '#D9A440'][i]} />
+        <g transform={`translate(96 ${k.y + 56})`} fill="none" stroke="#FBF8F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" set:html={icons[i]} />
+        <text x="142" y={k.y + 50} class="fp-tn">{k.name}</text>
+        <text x="142" y={k.y + 80} class="fp-ts">{k.sub}</text>
+        <g class="fp-ok">
+          <rect x="548" y={k.y + 36} width="152" height="40" rx="20" fill="#E3EDD6" />
+          <path d={`M566 ${k.y + 56} l6 6 11 -12`} stroke="#2F6B33" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="590" y={k.y + 62} class="fp-okt">{t.assigned}</text>
+        </g>
+      </g>
+    ))}
+  </svg>
+</SceneFrame>
+
+<script>
+  import { sceneStory } from '../../scripts/scene';
+  import { gsap } from '../../scripts/motion';
+
+  document.querySelectorAll<HTMLElement>('#fpc-story').forEach((root) => {
+    sceneStory(root, ({ tl, q, toggle }) => {
+      const map = q('.fp-map')[0];
+      const edges = q('.fp-edge'), tints = q('.fp-tint'), badges = q('.fp-badge-in');
+      const walker = q('.fp-walker')[0];
+      const pts = (edges[0].getAttribute('points') ?? '').split(' ').map((p) => p.split(',').map(Number));
+
+      // 1 — map every plot: walk the first boundary, then the rest are drawn
+      gsap.set(map, { x: 30, y: 170, scale: 1, svgOrigin: '0 0' });
+      tl.fromTo(edges[0], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.17 }, 0.03);
+      [...pts.slice(1), pts[0]].forEach(([x, y], i) => tl.to(walker, { attr: { transform: `translate(${x} ${y})` }, duration: 0.17 / 4 }, 0.03 + (i * 0.17) / 4));
+      tl.to(walker, { opacity: 0, duration: 0.02 }, 0.2);
+      tl.fromTo(edges.slice(1), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.05, stagger: 0.018 }, 0.21);
+      tl.fromTo(tints, { opacity: 0 }, { opacity: 0.42, duration: 0.03, stagger: 0.018 }, 0.19);
+      tl.fromTo(badges, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.03, ease: 'back.out(2)', stagger: 0.018 }, 0.2);
+      toggle('.fp-walker', 'is-walking', 0.02, 0.2);
+
+      // 2 — the map moves into the dashboard, the plot list fills in
+      tl.to(map, { x: 40, y: 120, scale: 0.56, duration: 0.1, ease: 'power2.inOut' }, 0.33);
+      tl.fromTo(q('.fp-chrome'), { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.35);
+      tl.fromTo(q('.fp-row'), { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.04, stagger: 0.018 }, 0.42);
+
+      // 3 — tasks are assigned and land on their plots
+      q('.fp-task').forEach((card, i) => {
+        const s = 0.6 + i * 0.12;
+        tl.fromTo(card, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.03, ease: 'power2.out' }, s);
+        tl.fromTo(q('.fp-link')[i], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.05 }, s + 0.03);
+        tl.fromTo(q('.fp-ring')[i], { scale: 0.5, opacity: 1, transformOrigin: '50% 50%' }, { scale: 3, opacity: 0, duration: 0.04 }, s + 0.08);
+        tl.fromTo(q('.fp-pin')[i], { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.02, ease: 'back.out(2.4)' }, s + 0.08);
+        tl.fromTo(card.querySelector('.fp-ok'), { opacity: 0 }, { opacity: 1, duration: 0.02 }, s + 0.09);
+      });
+    }, { length: 330 });
+  });
+</script>
+
+<style>
+  .fp-h { font-family: var(--font-heading); font-size: 24px; font-weight: 700; fill: #15211B; }
+  .fp-k { font-family: var(--font-body); font-size: 17px; font-weight: 700; fill: #6B4426; }
+  .fp-n { font-family: var(--font-body); font-size: 12px; font-weight: 700; fill: #FBF8F1; }
+  .fp-name { font-family: var(--font-body); font-size: 17px; font-weight: 700; fill: #15211B; }
+  .fp-sub { font-family: var(--font-body); font-size: 14.5px; fill: #4A5249; }
+  .fp-bn { font-family: var(--font-body); font-size: 22px; font-weight: 800; fill: #15211B; }
+  .fp-tn { font-family: var(--font-heading); font-size: 23px; font-weight: 700; fill: #15211B; }
+  .fp-ts { font-family: var(--font-body); font-size: 17px; fill: #4A5249; }
+  .fp-okt { font-family: var(--font-body); font-size: 16px; font-weight: 700; fill: #2F6B33; }
+  .fp-edge { fill: none; stroke: #F2C14E; stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 1; }
+  .fp-link { fill: none; stroke: #B4532A; stroke-width: 3; stroke-dasharray: 1; stroke-linecap: round; }
+  .fp-walker-ring { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+  :global(.is-walking) > .fp-walker-ring { animation: fpPing 1s ease-out infinite; }
+  @keyframes fpPing { from { transform: scale(0.6); opacity: 0.7; } to { transform: scale(1.6); opacity: 0; } }
+  :global(:lang(hi)) .fp-name, :global(:lang(mr)) .fp-name, :global(:lang(or)) .fp-name { font-size: 16px; }
+</style>

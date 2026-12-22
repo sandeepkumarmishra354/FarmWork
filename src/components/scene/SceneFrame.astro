@@ -1,0 +1,80 @@
+---
+/**
+ * SceneFrame — the screen a scene story is pinned to (see scripts/scene.ts).
+ * Captions ("beats") sit over the sky in "bleed" mode, or beside the drawing in
+ * "split" mode. The drawing goes in the default slot.
+ */
+export interface Beat { title: string; line?: string; at: number }
+export interface Props { id?: string; kicker?: string; beats: Beat[]; mode?: 'bleed' | 'split'; tone?: 'light' | 'dark'; bg?: string; class?: string }
+const { id, kicker, beats, mode = 'bleed', tone = 'light', bg, class: cls } = Astro.props;
+---
+
+<section class:list={['sc', `sc-${mode}`, `sc-${tone}`, cls]} id={id} data-scene style={bg ? `--sc-bg:${bg}` : undefined}>
+  <div class="sc-pin">
+    <div class="sc-caps">
+      {kicker && <p class="sc-kicker">{kicker}</p>}
+      <div class="sc-beats">
+        {beats.map((b, i) => (
+          <div class="sc-beat" data-at={b.at}>
+            <h2 class="sc-t">{b.title}</h2>
+            {b.line && <p class="sc-l">{b.line}</p>}
+          </div>
+        ))}
+      </div>
+      <div class="sc-bar" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="sc-art"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .sc { --sc-bg: var(--paper); --sc-fg: var(--ink); --sc-body: var(--ink-2); position: relative; background: var(--sc-bg); color: var(--sc-fg); }
+  .sc-dark { --sc-bg: var(--forest); --sc-fg: var(--cream); --sc-body: rgba(247, 244, 237, 0.8); }
+  .sc-pin { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  .sc-kicker { font-weight: 600; color: var(--soil); margin-bottom: 0.75rem; }
+  .sc-dark .sc-kicker { color: var(--wheat-2); }
+  .sc-beats { display: grid; }
+  .sc-beat { grid-area: 1 / 1; opacity: 0; transform: translateY(18px); transition: opacity 0.25s, transform 0.4s; pointer-events: none; }
+  .sc-beat.is-on { opacity: 1; transform: none; transition: opacity 0.6s 0.1s, transform 0.8s 0.1s var(--ease-out); }
+  .sc-t { font-size: clamp(2.4rem, 5.6vw, 5.4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; color: var(--sc-fg); text-wrap: balance; }
+  .sc-l { margin-top: 1rem; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.45; color: var(--sc-body); max-width: 26em; text-wrap: pretty; }
+  .sc-bar { margin-top: 1.75rem; width: min(220px, 40vw); height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--sc-fg) 14%, transparent); overflow: hidden; }
+  .sc-bar i { display: block; height: 100%; background: var(--leaf); transform-origin: left; transform: scaleX(0); }
+  .sc-dark .sc-bar i { background: var(--wheat); }
+  .sc-art :global(svg) { display: block; width: 100%; height: 100%; max-width: none; }
+
+  /* Bleed: the drawing fills the screen, captions over the sky */
+  .sc-bleed .sc-art { position: absolute; inset: 0; }
+  .sc-bleed .sc-caps { position: absolute; z-index: 2; left: 0; right: 0; top: 0; padding: clamp(6rem, 13vh, 8.5rem) clamp(1.25rem, 5vw, 5rem) 0; }
+  .sc-bleed .sc-t { max-width: 11em; }
+
+  /* Split: captions left, drawing right */
+  .sc-split .sc-pin { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding: 5.5rem clamp(1.25rem, 5vw, 5rem) 2rem; }
+  .sc-split .sc-art { height: min(78svh, 720px); }
+  .sc-split .sc-t { font-size: clamp(2.2rem, 4.4vw, 4.4rem); }
+
+  :global(.indic) .sc-t { letter-spacing: 0; line-height: 1.25; font-size: clamp(2rem, 4.4vw, 4.2rem); }
+
+  @media (max-width: 860px) {
+    .sc-bleed .sc-caps { padding-top: 5.5rem; }
+    .sc-t { font-size: clamp(2rem, 9vw, 3rem); }
+    .sc-l { font-size: 1rem; margin-top: 0.6rem; }
+    .sc-bar { margin-top: 1rem; }
+    .sc-split .sc-pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: start; padding: 5rem 1.25rem 1.25rem; gap: 1rem; }
+    .sc-split .sc-art { height: 100%; }
+    .sc-split .sc-t { font-size: clamp(1.9rem, 8.4vw, 2.8rem); }
+    :global(.indic) .sc-t { font-size: clamp(1.7rem, 7.4vw, 2.5rem); }
+  }
+
+  /* Reduced motion: a still picture with every caption listed */
+  .sc.is-static .sc-pin { height: auto; min-height: 0; }
+  .sc.is-static .sc-beats { gap: 1.5rem; }
+  .sc.is-static .sc-beat { grid-area: auto; opacity: 1; transform: none; }
+  .sc.is-static .sc-bar { display: none; }
+  .sc-bleed.is-static .sc-caps { position: relative; padding-bottom: 1rem; }
+  .sc-bleed.is-static .sc-art { position: relative; height: min(70svh, 620px); }
+  .sc-split.is-static .sc-pin { padding-top: clamp(4rem, 8vw, 6rem); padding-bottom: clamp(4rem, 8vw, 6rem); }
+  .sc-split.is-static .sc-art { height: min(70svh, 620px); }
+  /* Before scripts run, show the first caption */
+  :global(html:not(.js)) .sc-beat:first-child { opacity: 1; transform: none; }
+</style>
